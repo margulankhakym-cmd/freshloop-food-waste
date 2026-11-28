@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresh Saver — Умный учет продуктов и рецепты</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --milk: #FAF9F6;
+      --milk-elevated: #FFFFFF;
+      --milk-wash: #F3F1EC;
+      --noir: #0B1120;
+      --noir-soft: #334155;
+      --noir-muted: #64748B;
+      --cobalt: #1D4ED8;
+      --cobalt-bright: #2563EB;
+      --cobalt-mist: #EFF6FF;
+      --ice: #38BDF8;
+      --hairline: rgba(11, 17, 32, 0.1);
+      --hairline-strong: #0B1120;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FCD34D;
+      --warn-text: #92400E;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-flat: 0 2px 10px rgba(11, 17, 32, 0.03);
+      --shadow-card: 0 10px 28px rgba(11, 17, 32, 0.05);
+      --shadow-dock: 0 14px 34px rgba(11, 17, 32, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--milk);
+      color: var(--noir);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 136px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px;
+    }
+
+    /* Header */
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 20px 24px;
+      background: var(--milk-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-flat);
+      margin-bottom: 24px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--noir);
+      color: var(--milk);
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--noir);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--noir);
+    }
+
+    .brand-desc {
+      font-size: 13px;
+      color: var(--noir-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-stat {
+      background: var(--milk);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--noir);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cobalt-bright);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .surface-card {
+      background: var(--milk-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .surface-card.tour-highlight {
+      border-color: var(--cobalt-bright);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14), var(--shadow-card);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-heading {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--noir);
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--noir-muted);
+      margin-top: 2px;
+    }
+
+    /* Form */
+    .entry-form {
+      display: grid;
+      grid-template-columns: 1fr 112px auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .entry-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline);
+      background: var(--milk);
+      color: var(--noir);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .input-control:focus {
+      background: var(--milk-elevated);
+      border-color: var(--cobalt-bright);
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-cobalt {
+      background: var(--cobalt-bright);
+      color: var(--milk-elevated);
+    }
+
+    .btn-cobalt:hover {
+      background: var(--cobalt);
+    }
+
+    .btn-outline {
+      background: var(--milk);
+      color: var(--noir);
+      border-color: var(--hairline);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--noir);
+      background: var(--milk-wash);
+    }
+
+    .btn-compact {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-danger:hover {
+      background: #FEF2F2;
+      color: #991B1B;
+      border-color: #FCA5A5;
+    }
+
+    /* Quick Presets */
+    .quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .quick-label {
+      font-size: 12px;
+      color: var(--noir-muted);
+      font-weight: 500;
+    }
+
+    .quick-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--milk);
+      border: 1px solid var(--hairline);
+      color: var(--noir-soft);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-chip:hover {
+      border-color: var(--cobalt-bright);
+      color: var(--cobalt-bright);
+      background: var(--cobalt-mist);
+    }
+
+    /* Pantry Items */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: var(--milk);
+      border: 1px solid var(--hairline);
+      transition: border-color 0.15s ease;
+    }
+
+    .item-card.expiring {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--noir);
+      text-transform: capitalize;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .soon-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--warn-text);
+      background: #FEF3C7;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .item-sub {
+      font-size: 12px;
+      color: var(--noir-muted);
+      margin-top: 2px;
+    }
+
+    .item-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Recipes */
+    .recipes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .recipe-item {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--milk);
+      border: 1px solid var(--hairline);
+    }
+
+    .recipe-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .recipe-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--noir);
+    }
+
+    .recipe-time {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cobalt-bright);
+      background: var(--cobalt-mist);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .recipe-text {
+      font-size: 13px;
+      color: var(--noir-soft);
+      margin-bottom: 12px;
+    }
+
+    .recipe-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-ing {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--noir);
+      background: var(--milk-elevated);
+      border: 1px solid var(--hairline);
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    .chip-ing.staple {
+      color: var(--noir-muted);
+      font-weight: 500;
+      background: transparent;
+      border-style: dashed;
+    }
+
+    .empty-note {
+      padding: 28px 18px;
+      text-align: center;
+      border-radius: var(--radius-md);
+      background: var(--milk);
+      border: 1px dashed var(--hairline);
+      color: var(--noir-muted);
+      font-size: 13px;
+    }
+
+    .skeleton-box {
+      height: 112px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, var(--milk-wash) 25%, var(--milk) 50%, var(--milk-wash) 75%);
+      background-size: 200% 100%;
+      animation: pulseSkeleton 1.1s infinite;
+    }
+
+    @keyframes pulseSkeleton {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Mascot Freezly with smooth screen roaming */
+    .freezly-roamer {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      user-select: none;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .freezly-callout {
+      background: var(--milk);
+      color: var(--noir);
+      border: 1.5px solid var(--hairline-strong);
+      border-radius: 16px 16px 4px 16px;
+      padding: 12px 15px;
+      max-width: 272px;
+      font-size: 13px;
+      line-height: 1.42;
+      font-weight: 500;
+      box-shadow: var(--shadow-dock);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .freezly-callout-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cobalt-bright);
+      margin-bottom: 4px;
+    }
+
+    .freezly-tour-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .tour-mini-btn {
+      background: var(--milk-elevated);
+      color: var(--noir);
+      border: 1px solid var(--hairline);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .tour-mini-btn:hover {
+      border-color: var(--cobalt-bright);
+      color: var(--cobalt-bright);
+    }
+
+    .tour-mini-btn.primary {
+      background: var(--cobalt-bright);
+      color: #FFFFFF;
+      border-color: var(--cobalt-bright);
+    }
+
+    .tour-mini-btn.primary:hover {
+      background: var(--cobalt);
+    }
+
+    .freezly-touch {
+      width: 106px;
+      height: 118px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .freezly-breathe {
+      animation: freezlyBreatheAnim 3.2s ease-in-out infinite;
+      transform-origin: bottom center;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .freezly-touch:hover .freezly-breathe {
+      transform: translateY(-3px) scale(1.03);
+      filter: drop-shadow(0 8px 16px rgba(29, 78, 216, 0.22));
+    }
+
+    .freezly-bounce {
+      animation: freezlyBounceAnim 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .freezly-foliage {
+      animation: freezlyFoliageAnim 4s ease-in-out infinite;
+      transform-origin: 60px 56px;
+    }
+
+    .freezly-eyelids {
+      animation: freezlyBlinkAnim 4.6s infinite;
+      transform-origin: center 74px;
+    }
+
+    @keyframes freezlyBreatheAnim {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-3px) scaleY(1.03); }
+    }
+
+    @keyframes freezlyBounceAnim {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-14px) scale(1.06, 0.96); }
+      70% { transform: translateY(-4px) scale(0.98, 1.02); }
+    }
+
+    @keyframes freezlyFoliageAnim {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(5deg); }
+    }
+
+    @keyframes freezlyBlinkAnim {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header-bar" id="tourHeader">
+      <div class="brand-lockup">
+        <div class="brand-box" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22V11" />
+            <path d="M12 14C7 14 4 10.5 4 6c4.5 0 8 3 8 8Z" />
+            <path d="M12 11c0-4.5 3.5-8 8-8 0 4.5-3.5 8-8 8Z" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Fresh Saver</div>
+          <div class="brand-desc">Учет свежести и точный подбор рецептов</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="pill-stat">
+          <span class="pill-dot"></span>
+          <span>Спасено: <strong id="savedStat">0</strong></span>
+        </div>
+        <div class="pill-stat">
+          <span>Фризли: <strong id="levelStat">Уровень 1</strong></span>
+        </div>
+        <button type="button" class="action-btn btn-outline btn-compact" id="startTourBtn">
+          Экскурсия с Фризли
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="surface-card" id="tourPantry" aria-label="Продукты в наличии">
+        <div class="card-top">
+          <div>
+            <h2 class="card-heading">Мои продукты</h2>
+            <p class="card-sub">Добавляйте продукты и следите за сроками</p>
+          </div>
+          <span class="card-sub" id="itemsCounter">0 шт.</span>
+        </div>
+
+        <form class="entry-form" id="productForm">
+          <input
+            type="text"
+            id="productNameInput"
+            class="input-control"
+            placeholder="Название продукта (например, яйца)"
+            required
+          />
+          <input
+            type="number"
+            id="productDaysInput"
+            class="input-control"
+            min="1"
+            max="90"
+            value="4"
+            title="Срок годности в днях"
+            required
+          />
+          <button type="submit" class="action-btn btn-cobalt">Добавить</button>
+        </form>
+
+        <div class="quick-row">
+          <span class="quick-label">Быстро:</span>
+          <button type="button" class="quick-chip" data-name="яйца" data-days="7">+ яйца</button>
+          <button type="button" class="quick-chip" data-name="молоко" data-days="4">+ молоко</button>
+          <button type="button" class="quick-chip" data-name="томаты" data-days="2">+ томаты</button>
+          <button type="button" class="quick-chip" data-name="сыр" data-days="6">+ сыр</button>
+          <button type="button" class="quick-chip" data-name="курица" data-days="2">+ курица</button>
+          <button type="button" class="quick-chip" data-name="огурцы" data-days="4">+ огурцы</button>
+        </div>
+
+        <div class="items-list" id="pantryContainer"></div>
+      </section>
+
+      <section class="surface-card" id="tourRecipes" aria-label="Подходящие рецепты">
+        <div class="card-top">
+          <div>
+            <h2 class="card-heading">Подходящие рецепты</h2>
+            <p class="card-sub">Только блюда из имеющихся продуктов</p>
+          </div>
+          <button type="button" class="action-btn btn-outline btn-compact" id="refreshBtn">Обновить</button>
+        </div>
+
+        <div class="recipes-list" id="recipesContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Интерактивный маскот Фризли -->
+  <aside class="freezly-roamer" id="freezlyRoamer" aria-label="Маскот Фризли">
+    <div class="freezly-callout" id="freezlyCallout">
+      <div class="freezly-callout-top">
+        <span id="freezlyLevelTag">ФРИЗЛИ • УРОВЕНЬ 1</span>
+        <span id="closeCalloutBtn" title="Скрыть подсказку">×</span>
+      </div>
+      <div id="freezlyText">Привет! Я Фризли. Покажу, как устроен Fresh Saver, или подскажу, что приготовить.</div>
+      <div class="freezly-tour-actions" id="tourControls">
+        <button type="button" class="tour-mini-btn primary" id="tourNextBtn">Показать сайт</button>
+        <button type="button" class="tour-mini-btn" id="tourSkipBtn">Скрыть</button>
+      </div>
+    </div>
+
+    <div class="freezly-touch" id="freezlyBtn" title="Нажмите на Фризли">
+      <svg id="freezlySvg" class="freezly-breathe" viewBox="0 0 120 130" width="102" height="114" fill="none">
+        <ellipse cx="60" cy="122" rx="24" ry="5" fill="#0B1120" opacity="0.14" />
+
+        <!-- Ножки -->
+        <path d="M51 104 L48 119 M44 119 L52 119" stroke="#0B1120" stroke-width="4" stroke-linecap="round" />
+        <path d="M69 104 L72 119 M68 119 L76 119" stroke="#0B1120" stroke-width="4" stroke-linecap="round" />
+
+        <!-- Руки -->
+        <path id="leftArm" d="M40 82 Q26 88 24 76" stroke="#0B1120" stroke-width="4" stroke-linecap="round" />
+        <path id="rightArm" d="M80 82 Q94 88 96 76" stroke="#0B1120" stroke-width="4" stroke-linecap="round" />
+
+        <!-- Тело-росток в молочно-белом тоне -->
+        <path
+          d="M42 75 C42 56, 78 56, 78 75 C78 96, 74 106, 60 106 C46 106, 42 96, 42 75 Z"
+          fill="#FAF9F6"
+          stroke="#0B1120"
+          stroke-width="4"
+        />
+
+        <!-- Глаза -->
+        <g class="freezly-eyelids">
+          <circle cx="51" cy="74" r="5.5" fill="#0B1120" />
+          <circle id="pupilL" cx="51" cy="74" r="2.2" fill="#FAF9F6" />
+
+          <circle cx="69" cy="74" r="5.5" fill="#0B1120" />
+          <circle id="pupilR" cx="69" cy="74" r="2.2" fill="#FAF9F6" />
+        </g>
+
+        <!-- Рот -->
+        <path id="mouthPath" d="M55 85 Q60 91 65 85" stroke="#0B1120" stroke-width="3.2" stroke-linecap="round" />
+
+        <!-- Крона -->
+        <g class="freezly-foliage">
+          <path d="M60 56 C52 38, 34 38, 32 50 C44 54, 54 56, 60 56 Z" fill="#2563EB" stroke="#0B1120" stroke-width="3.5" stroke-linejoin="round" />
+          <path d="M60 56 C68 38, 86 38, 88 50 C76 54, 66 56, 60 56 Z" fill="#38BDF8" stroke="#0B1120" stroke-width="3.5" stroke-linejoin="round" />
+          <g id="crownLvl2"></g>
+          <g id="crownLvl3"></g>
+        </g>
+      </svg>
+    </div>
+  </aside>
+
+  <script>
+    const BASIC_PANTRY = ['соль', 'перец', 'вода', 'масло', 'специи'];
+
+    const RECIPES = [
+      {
+        id: 'rec_1',
+        title: 'Омлет с томатами и сыром',
+        time: '10 мин',
+        desc: 'Взбейте яйца с каплей воды или молока, добавьте кусочки томатов и сыр, обжарьте на сковороде.',
+        required: ['яйца', 'томаты', 'сыр'],
+        bonus: ['молоко']
+      },
+      {
+        id: 'rec_2',
+        title: 'Классический омлет',
+        time: '8 мин',
+        desc: 'Пышный омлет из яиц с щепоткой соли и базовыми приправами.',
+        required: ['яйца'],
+        bonus: ['молоко', 'сыр']
+      },
+      {
+        id: 'rec_3',
+        title: 'Салат из томатов и огурцов',
+        time: '7 мин',
+        desc: 'Нарежьте томаты и огурцы, сбрызните маслом и добавьте соль по вкусу.',
+        required: ['томаты', 'огурцы'],
+        bonus: ['сыр']
+      },
+      {
+        id: 'rec_4',
+        title: 'Курица с томатами на сковороде',
+        time: '20 мин',
+        desc: 'Подрумяньте кусочки курицы и протушите вместе с томатами до мягкости.',
+        required: ['курица', 'томаты'],
+        bonus: ['огурцы']
+      },
+      {
+        id: 'rec_5',
+        title: 'Яично-сырные тосты',
+        time: '12 мин',
+        desc: 'Обжарьте основу с яйцом и расплавьте сверху сыр.',
+        required: ['яйца', 'сыр'],
+        bonus: []
+      },
+      {
+        id: 'rec_6',
+        title: 'Огурцы с сыром и маслом',
+        time: '6 мин',
+        desc: 'Быстрый свежий микс из хрустящих огурцов и сыра.',
+        required: ['огурцы', 'сыр'],
+        bonus: []
+      },
+      {
+        id: 'rec_7',
+        title: 'Курица с огурцами',
+        time: '18 мин',
+        desc: 'Обжаренное филе курицы в паре со свежими огурцами.',
+        required: ['курица', 'огурцы'],
+        bonus: []
+      },
+      {
+        id: 'rec_8',
+        title: 'Скрэмбл с молоком и сыром',
+        time: '9 мин',
+        desc: 'Нежные яичные хлопья на медленном огне с молоком и сыром.',
+        required: ['яйца', 'молоко', 'сыр'],
+        bonus: []
+      },
+      {
+        id: 'rec_9',
+        title: 'Курица под сырной корочкой',
+        time: '25 мин',
+        desc: 'Сочная курица, запеченная с тертым сыром.',
+        required: ['курица', 'сыр'],
+        bonus: []
+      },
+      {
+        id: 'rec_10',
+        title: 'Завтрак с яйцами, молоком и томатами',
+        time: '12 мин',
+        desc: 'Теплое блюдо из яиц, молока и спелых томатов.',
+        required: ['яйца', 'молоко', 'томаты'],
+        bonus: []
+      }
+    ];
+
+    const TOUR_STEPS = [
+      {
+        targetId: 'tourHeader',
+        text: 'Здесь мой счетчик роста и спасенных продуктов. Чем больше блюд приготовим из остатков, тем выше мой уровень.',
+        position: 'top-right',
+        mood: 'happy',
+        btnText: 'Далее'
+      },
+      {
+        targetId: 'tourPantry',
+        text: 'В левом блоке хранятся твои продукты и сроки годности. Карточки с коротким сроком подсвечиваются отдельно, чтобы пустить их в дело первыми.',
+        position: 'bottom-center',
+        mood: 'pointing',
+        btnText: 'Далее'
+      },
+      {
+        targetId: 'tourRecipes',
+        text: 'А здесь — рецепты строго из того, что есть в наличии. Никакого картофеля, если его нет в списке, а «Обновить» всегда меняет варианты.',
+        position: 'bottom-right',
+        mood: 'pointing',
+        btnText: 'Готово'
+      }
+    ];
+
+    const LINES = {
+      idle: [
+        'Привет! Я Фризли. Слежу, чтобы ни один продукт не пропал.',
+        'Подбираю рецепты строго из того, что есть в твоем списке.',
+        'Нажми «Экскурсия с Фризли» в шапке, и я пройдусь по разделам!'
+      ],
+      add: [
+        'Отлично, записал! Буду следить за сроком свежести.',
+        'Свежий продукт добавлен. Посмотрим, что из него выйдет!'
+      ],
+      loading: [
+        'Хм, перебираю варианты строго под твой список...'
+      ],
+      refresh: [
+        'Смотри, подобрал свежие варианты из имеющихся продуктов!',
+        'Обновил подборку — никаких лишних продуктов, только то, что есть.'
+      ],
+      cook: [
+        'Супер! Продукт пущен в дело, а я стал немного выше!',
+        'Отличная работа! Ничего не пропало зря.'
+      ],
+      warn: [
+        'Эй, у продукта скоро истекает срок — лучше использовать его в первую очередь!'
+      ]
+    };
+
+    const appState = {
+      items: [
+        { id: 'p1', name: 'яйца', daysLeft: 6 },
+        { id: 'p2', name: 'томаты', daysLeft: 2 },
+        { id: 'p3', name: 'сыр', daysLeft: 5 }
+      ],
+      savedCount: 0,
+      shownRecipes: [],
+      calloutOpen: true,
+      tourIndex: -1
+    };
+
+    const pantryContainer = document.getElementById('pantryContainer');
+    const itemsCounter = document.getElementById('itemsCounter');
+    const recipesContainer = document.getElementById('recipesContainer');
+    const savedStat = document.getElementById('savedStat');
+    const levelStat = document.getElementById('levelStat');
+
+    const freezlyRoamer = document.getElementById('freezlyRoamer');
+    const freezlyCallout = document.getElementById('freezlyCallout');
+    const freezlyLevelTag = document.getElementById('freezlyLevelTag');
+    const freezlyText = document.getElementById('freezlyText');
+    const freezlyBtn = document.getElementById('freezlyBtn');
+    const freezlySvg = document.getElementById('freezlySvg');
+    const leftArm = document.getElementById('leftArm');
+    const rightArm = document.getElementById('rightArm');
+    const mouthPath = document.getElementById('mouthPath');
+    const crownLvl2 = document.getElementById('crownLvl2');
+    const crownLvl3 = document.getElementById('crownLvl3');
+    const pupilL = document.getElementById('pupilL');
+    const pupilR = document.getElementById('pupilR');
+    const tourControls = document.getElementById('tourControls');
+    const tourNextBtn = document.getElementById('tourNextBtn');
+    const tourSkipBtn = document.getElementById('tourSkipBtn');
+    const startTourBtn = document.getElementById('startTourBtn');
+    const closeCalloutBtn = document.getElementById('closeCalloutBtn');
+
+    function getLevel() {
+      if (appState.savedCount >= 6) return 3;
+      if (appState.savedCount >= 2) return 2;
+      return 1;
+    }
+
+    function updateStatsAndCrown() {
+      const lvl = getLevel();
+      savedStat.textContent = appState.savedCount;
+      levelStat.textContent = `Уровень ${lvl}`;
+      freezlyLevelTag.textContent = `ФРИЗЛИ • УРОВЕНЬ ${lvl}`;
+
+      crownLvl2.innerHTML = lvl >= 2
+        ? `<path d="M60 55 C52 34, 60 18, 60 18 C60 18, 68 34, 60 55 Z" fill="#1D4ED8" stroke="#0B1120" stroke-width="3.5" stroke-linejoin="round" />`
+        : '';
+
+      crownLvl3.innerHTML = lvl >= 3
+        ? `
+          <path d="M46 46 C32 28, 20 34, 24 44 C32 46, 40 46, 46 46 Z" fill="#38BDF8" stroke="#0B1120" stroke-width="3" />
+          <path d="M74 46 C88 28, 100 34, 96 44 C88 46, 80 46, 74 46 Z" fill="#2563EB" stroke="#0B1120" stroke-width="3" />
+        `
+        : '';
+    }
+
+    function setExpression(mode) {
+      if (mode === 'pointing') {
+        leftArm.setAttribute('d', 'M40 82 Q20 75 10 70 M10 70 L17 66 M10 70 L16 76');
+        rightArm.setAttribute('d', 'M80 82 Q94 88 96 76');
+        mouthPath.setAttribute('d', 'M55 85 Q60 91 65 85');
+      } else if (mode === 'thinking') {
+        leftArm.setAttribute('d', 'M40 82 Q26 88 24 76');
+        rightArm.setAttribute('d', 'M80 82 Q92 74 73 69');
+        mouthPath.setAttribute('d', 'M56 86 L64 86');
+      } else if (mode === 'worried') {
+        leftArm.setAttribute('d', 'M40 82 Q26 88 24 76');
+        rightArm.setAttribute('d', 'M80 82 Q94 88 96 76');
+        mouthPath.setAttribute('d', 'M55 88 Q60 83 65 88');
+      } else {
+        leftArm.setAttribute('d', 'M40 82 Q26 88 24 76');
+        rightArm.setAttribute('d', 'M80 82 Q94 88 96 76');
+        mouthPath.setAttribute('d', 'M55 85 Q60 91 65 85');
+      }
+    }
+
+    function moveFreezlyTo(preset) {
+      const w = window.innerWidth;
+      if (w < 640) {
+        freezlyRoamer.style.transform = 'translate(0px, 0px)';
+        return;
+      }
+      if (preset === 'bottom-center') {
+        freezlyRoamer.style.transform = `translate(${-Math.round(w * 0.34)}px, -18px)`;
+      } else if (preset === 'top-right') {
+        freezlyRoamer.style.transform = `translate(-16px, ${-Math.round(window.innerHeight * 0.42)}px)`;
+      } else {
+        freezlyRoamer.style.transform = 'translate(0px, 0px)';
+      }
+    }
+
+    function clearTourHighlights() {
+      document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+    }
+
+    function runTourStep(index) {
+      clearTourHighlights();
+      if (index < 0 || index >= TOUR_STEPS.length) {
+        appState.tourIndex = -1;
+        moveFreezlyTo('bottom-right');
+        setExpression('happy');
+        tourControls.style.display = 'flex';
+        tourNextBtn.textContent = 'Показать сайт';
+        freezlyText.textContent = 'Экскурсия завершена! Если что — я рядом и слежу за продуктами.';
+        return;
+      }
+
+      appState.tourIndex = index;
+      const step = TOUR_STEPS[index];
+      const targetEl = document.getElementById(step.targetId);
+      if (targetEl) {
+        targetEl.classList.add('tour-highlight');
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      appState.calloutOpen = true;
+      freezlyCallout.style.display = 'block';
+      tourControls.style.display = 'flex';
+      tourNextBtn.textContent = step.btnText;
+      freezlyText.textContent = step.text;
+      setExpression(step.mood);
+      moveFreezlyTo(step.position);
+
+      freezlySvg.classList.remove('freezly-bounce');
+      void freezlySvg.offsetWidth;
+      freezlySvg.classList.add('freezly-bounce');
+    }
+
+    function reactFreezly(kind, customMessage = null) {
+      const pool = LINES[kind] || LINES.idle;
+      freezlyText.textContent = customMessage || pool[Math.floor(Math.random() * pool.length)];
+      appState.calloutOpen = true;
+      freezlyCallout.style.display = 'block';
+
+      if (kind === 'refresh') setExpression('pointing');
+      else if (kind === 'loading') setExpression('thinking');
+      else if (kind === 'warn') setExpression('worried');
+      else setExpression('happy');
+
+      freezlySvg.classList.remove('freezly-bounce');
+      void freezlySvg.offsetWidth;
+      freezlySvg.classList.add('freezly-bounce');
+
+      if (kind !== 'loading' && appState.tourIndex === -1) {
+        setTimeout(() => setExpression('happy'), 2200);
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      const rect = freezlySvg.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const angle = Math.atan2(e.clientY - cy, e.clientX - cx);
+      const dist = Math.min(3.4, Math.hypot(e.clientX - cx, e.clientY - cy) / 70);
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;
+
+      pupilL.setAttribute('cx', (51 + dx).toFixed(1));
+      pupilL.setAttribute('cy', (74 + dy).toFixed(1));
+      pupilR.setAttribute('cx', (69 + dx).toFixed(1));
+      pupilR.setAttribute('cy', (74 + dy).toFixed(1));
+    });
+
+    startTourBtn.addEventListener('click', () => runTourStep(0));
+    tourNextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (appState.tourIndex === -1) runTourStep(0);
+      else runTourStep(appState.tourIndex + 1);
+    });
+    tourSkipBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearTourHighlights();
+      appState.tourIndex = -1;
+      moveFreezlyTo('bottom-right');
+      appState.calloutOpen = false;
+      freezlyCallout.style.display = 'none';
+    });
+    closeCalloutBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearTourHighlights();
+      appState.tourIndex = -1;
+      moveFreezlyTo('bottom-right');
+      appState.calloutOpen = false;
+      freezlyCallout.style.display = 'none';
+    });
+    freezlyBtn.addEventListener('click', () => {
+      if (appState.tourIndex !== -1) runTourStep(appState.tourIndex + 1);
+      else reactFreezly('idle');
+    });
+
+    function selectRecipes(rotateCurrent = false) {
+      const available = appState.items.map(i => i.name.toLowerCase().trim());
+
+      const strictMatches = RECIPES.filter(recipe =>
+        recipe.required.every(req => {
+          const clean = req.toLowerCase().trim();
+          if (BASIC_PANTRY.includes(clean)) return true;
+          return available.some(avail => avail.includes(clean) || clean.includes(avail));
+        })
+      );
+
+      if (strictMatches.length === 0) return [];
+
+      let pool = strictMatches;
+      if (rotateCurrent && strictMatches.length > 1) {
+        const currentIds = appState.shownRecipes.map(r => r.id);
+        const alternative = strictMatches.filter(r => !currentIds.includes(r.id));
+        if (alternative.length > 0) pool = alternative;
+      }
+
+      const copy = [...pool];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+
+      return copy.slice(0, 3);
+    }
+
+    function renderPantry() {
+      itemsCounter.textContent = `${appState.items.length} шт.`;
+
+      if (appState.items.length === 0) {
+        pantryContainer.innerHTML = `<div class="empty-note">Список продуктов пуст. Добавьте продукты, чтобы подобрать рецепты только из наличия.</div>`;
+        return;
+      }
+
+      pantryContainer.innerHTML = appState.items.map(item => {
+        const soon = item.daysLeft <= 2;
+        return `
+          <div class="item-card ${soon ? 'expiring' : ''}">
+            <div>
+              <div class="item-title">
+                <span>${esc(item.name)}</span>
+                ${soon ? `<span class="soon-badge">скоро срок</span>` : ''}
+              </div>
+              <div class="item-sub">Срок годности: ${item.daysLeft} дн.</div>
+            </div>
+            <div class="item-controls">
+              <button type="button" class="action-btn btn-outline btn-compact" onclick="consumeProduct('${item.id}')">Использовать</button>
+              <button type="button" class="action-btn btn-outline btn-compact btn-danger" onclick="deleteProduct('${item.id}')">Удалить</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRecipes(loading = false) {
+      if (loading) {
+        recipesContainer.innerHTML = `
+          <div class="skeleton-box"></div>
+          <div class="skeleton-box"></div>
+        `;
+        return;
+      }
+
+      if (appState.shownRecipes.length === 0) {
+        recipesContainer.innerHTML = `<div class="empty-note">Пока нет подходящих рецептов без недостающих ингредиентов. Добавьте еще продукт.</div>`;
+        return;
+      }
+
+      const available = appState.items.map(i => i.name.toLowerCase().trim());
+
+      recipesContainer.innerHTML = appState.shownRecipes.map(rec => {
+        const tags = [
+          ...rec.required.map(r => `<span class="chip-ing">${esc(r)}</span>`),
+          ...rec.bonus
+            .filter(b => available.some(a => a.includes(b)))
+            .map(b => `<span class="chip-ing">${esc(b)}</span>`),
+          `<span class="chip-ing staple">соль / масло</span>`
+        ].join('');
+
+        return `
+          <article class="recipe-item">
+            <div class="recipe-top">
+              <h3 class="recipe-title">${esc(rec.title)}</h3>
+              <span class="recipe-time">${esc(rec.time)}</span>
+            </div>
+            <p class="recipe-text">${esc(rec.desc)}</p>
+            <div class="recipe-chips">${tags}</div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function refreshView(rotateCurrent = false) {
+      appState.shownRecipes = selectRecipes(rotateCurrent);
+      renderPantry();
+      renderRecipes(false);
+      updateStatsAndCrown();
+    }
+
+    window.consumeProduct = function(id) {
+      const item = appState.items.find(i => i.id === id);
+      appState.items = appState.items.filter(i => i.id !== id);
+      appState.savedCount += 1;
+      refreshView(false);
+      reactFreezly('cook', item ? `Использовали «${item.name}»! Я подрос до уровня ${getLevel()}.` : null);
+    };
+
+    window.deleteProduct = function(id) {
+      appState.items = appState.items.filter(i => i.id !== id);
+      refreshView(false);
+      reactFreezly('idle', 'Удалил продукт и пересчитал подходящие рецепты.');
+    };
+
+    function insertProduct(rawName, days) {
+      const name = rawName.trim().toLowerCase();
+      if (!name) return;
+
+      const existing = appState.items.find(i => i.name === name);
+      if (existing) {
+        existing.daysLeft = Math.max(existing.daysLeft, days);
+      } else {
+        appState.items.push({
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          daysLeft: days
+        });
+      }
+
+      refreshView(false);
+      if (days <= 2) {
+        reactFreezly('warn', `Добавил «${name}», срок всего ${days} дн. — лучше пустить в дело поскорее!`);
+      } else {
+        reactFreezly('add', `Записал «${name}» (${days} дн.) и обновил рецепты.`);
+      }
+    }
+
+    document.getElementById('productForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('productNameInput');
+      const daysEl = document.getElementById('productDaysInput');
+      insertProduct(nameEl.value, parseInt(daysEl.value, 10) || 3);
+      nameEl.value = '';
+      nameEl.focus();
+    });
+
+    document.querySelectorAll('.preset-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        insertProduct(btn.dataset.name, parseInt(btn.dataset.days, 10) || 4);
+      });
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      renderRecipes(true);
+      reactFreezly('loading');
+      setTimeout(() => {
+        appState.shownRecipes = selectRecipes(true);
+        renderRecipes(false);
+        reactFreezly('refresh');
+      }, 320);
+    });
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    refreshView(false);
+  </script>
+</body>
+</html>
