@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freshloop — Лаборатория осознанного хранения</title>
+    <meta name="description" content="Freshloop — редакционная система контроля свежести продуктов, база из 520 ресторанных и домашних рецептов и персональный маскот Оливер.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper: #F3EFE6;
+            --paper-card: #FAF8F3;
+            --ink: #18231D;
+            --ink-muted: #5C665E;
+            --forest: #1B3B2B;
+            --terracotta: #C85A32;
+            --rule: #D6CFC2;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--paper);
+            color: var(--ink);
+            background-image: radial-gradient(#D6CFC2 0.6px, transparent 0.6px);
+            background-size: 24px 24px;
+        }
+        .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+        .font-mono-code { font-family: 'Space Mono', monospace; }
+        .editorial-border { border-color: var(--rule); }
+        .arch-frame { border-radius: 220px 220px 12px 12px; }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes blinkEyes {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.1); }
+        }
+        @keyframes leafSway {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(5deg); }
+        }
+        .oliver-float { animation: floatSlow 3.6s ease-in-out infinite; }
+        .oliver-eyes { transform-origin: center; animation: blinkEyes 4.5s infinite; }
+        .oliver-leaf { transform-origin: 50px 30px; animation: leafSway 3s ease-in-out infinite; }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#1B3B2B] selection:text-[#F3EFE6]">
+
+    <!-- РЕДАКЦИОННАЯ ШАПКА -->
+    <header class="sticky top-0 z-40 bg-[#F3EFE6]/95 backdrop-blur-md border-b editorial-border">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <a href="#" onclick="switchView('public')" class="flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[#C85A32]"></span>
+                    <span class="font-editorial text-2xl font-bold tracking-tight text-[#18231D]">Freshloop</span>
+                </a>
+            </div>
+
+            <nav class="flex items-center gap-1 sm:gap-2 bg-[#FAF8F3] p-1 rounded-full border editorial-border">
+                <button type="button" onclick="switchView('public')" id="nav-public" class="nav-tab px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-medium uppercase tracking-wider bg-[#18231D] text-[#F3EFE6] transition cursor-pointer">
+                    Главная
+                </button>
+                <button type="button" onclick="switchView('cabinet')" id="nav-cabinet" class="nav-tab px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-medium uppercase tracking-wider text-[#5C665E] hover:text-[#18231D] transition cursor-pointer">
+                    Кабинет шефа
+                </button>
+            </nav>
+
+            <div id="headerAuthArea">
+                <button type="button" onclick="openAuthModal()" class="bg-[#1B3B2B] hover:bg-[#12291E] text-[#F3EFE6] text-[11px] sm:text-xs font-medium uppercase tracking-wider px-4 sm:px-5 py-2.5 rounded-full transition cursor-pointer">
+                    Профиль
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- МОДАЛЬНОЕ ОКНО ПРОФИЛЯ -->
+    <div id="authModal" class="fixed inset-0 z-50 bg-[#18231D]/50 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-[#FAF8F3] border editorial-border rounded-2xl max-w-md w-full p-6 sm:p-8 space-y-6 relative shadow-xl">
+            <button type="button" onclick="closeAuthModal()" class="absolute top-5 right-5 font-mono-code text-xs text-[#5C665E] hover:text-[#18231D] cursor-pointer">
+                ЗАКРЫТЬ [X]
+            </button>
+            <div class="space-y-1.5">
+                <span class="font-mono-code text-[10px] uppercase tracking-widest text-[#C85A32]">Личный профиль</span>
+                <h2 class="font-editorial text-3xl font-semibold text-[#18231D]">Профиль шефа</h2>
+                <p class="text-xs text-[#5C665E]">Укажите ваше имя, чтобы Оливер обращался к вам лично.</p>
+            </div>
+            <form id="authForm" class="space-y-4">
+                <div>
+                    <label class="block font-mono-code text-[10px] uppercase text-[#5C665E] mb-1">Ваше имя</label>
+                    <input type="text" id="authName" required placeholder="Например, Алия" class="w-full bg-[#F3EFE6] border editorial-border rounded-xl px-4 py-2.5 text-sm text-[#18231D] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-mono-code text-[10px] uppercase text-[#5C665E] mb-1">Email</label>
+                    <input type="email" id="authEmail" required placeholder="chef@freshloop.kz" class="w-full bg-[#F3EFE6] border editorial-border rounded-xl px-4 py-2.5 text-sm text-[#18231D] focus:outline-none">
+                </div>
+                <button type="submit" class="w-full bg-[#C85A32] hover:bg-[#B04B27] text-white text-xs font-semibold uppercase tracking-widest py-3.5 rounded-xl transition cursor-pointer">Сохранить профиль</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ПУБЛИЧНАЯ СТРАНИЦА -->
+    <div id="view-public" class="space-y-16">
+        <section class="max-w-6xl mx-auto px-6 pt-12 pb-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <div class="lg:col-span-6 space-y-8">
+                    <div class="inline-flex items-center gap-3 border-b border-[#18231D] pb-1.5">
+                        <span class="font-mono-code text-[11px] uppercase tracking-widest text-[#C85A32]">Выпуск 01</span>
+                        <span class="font-mono-code text-[11px] uppercase tracking-widest text-[#5C665E]">Кухня без отходов</span>
+                    </div>
+                    <h1 class="font-editorial text-5xl sm:text-6xl lg:text-[64px] font-semibold leading-[0.98] tracking-tight text-[#18231D]">
+                        Продукты живут дольше, <span class="italic font-normal text-[#C85A32]">когда о них помнят.</span>
+                    </h1>
+                    <p class="text-[#5C665E] text-sm sm:text-base max-w-md leading-relaxed">
+                        Редакционная система контроля свежести и каталог из 520 ресторанных и домашних рецептов. В углу экрана всегда дежурит хранитель кухни Оливер — он подскажет, что пора приготовить, а что докупить.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <button type="button" onclick="switchView('cabinet')" class="bg-[#1B3B2B] hover:bg-[#11261B] text-[#F3EFE6] text-xs font-semibold uppercase tracking-widest px-8 py-4 rounded-full transition cursor-pointer">
+                            Открыть кабинет шефа
+                        </button>
+                    </div>
+                </div>
+                <div class="lg:col-span-6 relative">
+                    <div class="arch-frame overflow-hidden border editorial-border bg-[#E6E0D4] aspect-[3/4]">
+                        <img src="https://images.unsplash.com/photo-1518843875459-f738682238a6?auto=format&fit=crop&w=900&q=85" alt="Свежие овощи на кухне" class="w-full h-full object-cover">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ЛИЧНЫЙ КАБИНЕТ ШЕФА -->
+    <div id="view-cabinet" class="max-w-6xl mx-auto px-6 py-12 space-y-10 hidden">
+
+        <!-- ЗАГОЛОВОК И ФИЛЬТРЫ -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b editorial-border pb-6">
+            <div>
+                <span class="font-mono-code text-[11px] uppercase tracking-widest text-[#C85A32] block mb-2">Панель управления</span>
+                <h1 class="font-editorial text-4xl sm:text-5xl font-semibold text-[#18231D]">Управление запасами</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="changeFilter('all')" id="flt-all" class="flt-btn bg-[#18231D] text-[#F3EFE6] text-xs font-medium px-4 py-2 rounded-full transition cursor-pointer">Все</button>
+                <button type="button" onclick="changeFilter('risk')" id="flt-risk" class="flt-btn bg-[#FAF8F3] text-[#5C665E] border editorial-border text-xs font-medium px-4 py-2 rounded-full transition cursor-pointer">Истекают</button>
+            </div>
+        </div>
+
+        <!-- ФОРМА ДОБАВЛЕНИЯ ПРОДУКТА -->
+        <form id="addProductForm" class="bg-[#FAF8F3] p-5 sm:p-6 rounded-2xl border editorial-border space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                <div class="sm:col-span-3">
+                    <label class="block font-mono-code text-[10px] uppercase text-[#5C665E] mb-1.5">Наименование</label>
+                    <input type="text" id="prodName" placeholder="Например, Макароны" required class="w-full bg-[#F3EFE6] border editorial-border rounded-xl px-3.5 py-3 text-sm text-[#18231D] focus:outline-none">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block font-mono-code text-[10px] uppercase text-[#5C665E] mb-1.5">Зона</label>
+                    <select id="prodZone" class="w-full bg-[#F3EFE6] border editorial-border rounded-xl px-3 py-3 text-sm text-[#18231D] focus:outline-none">
+                        <option value="Холодильник">Холодильник</option>
+                        <option value="Морозилка">Морозилка</option>
+                        <option value="Кладовая">Кладовая</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-3">
+                    <label class="block font-mono-code text-[10px] uppercase text-[#5C665E] mb-1.5">Кол-во и мера</label>
+                    <div class="flex gap-1.5">
+                        <input type="number" id="prodQty" value="1" min="0.01" step="any" required class="w-1/2 bg-[#F3EFE6] border editorial-border rounded-xl px-3 py-3 text-sm text-[#18231D] focus:outline-none">
+                        <select id="prodUnit" class="w-1/2 bg-[#F3EFE6] border editorial-border rounded-xl px-2.5 py-3 text-sm text-[#18231D] focus:outline-none">
+                            <option value="шт.">шт.</option>
+                            <option value="г">г</option>
+                            <option value="кг">кг</option>
+                            <option value="мл">мл</option>
+                            <option value="л">л</option>
+                            <option value="уп.">уп.</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block font-mono-code text-[10px] uppercase text-[#5C665E] mb-1.5">Годен до</label>
+                    <input type="date" id="prodDate" required class="w-full bg-[#F3EFE6] border editorial-border rounded-xl px-3 py-3 text-sm text-[#18231D] focus:outline-none">
+                </div>
+                <div class="sm:col-span-2 flex items-end">
+                    <button type="submit" class="w-full bg-[#C85A32] hover:bg-[#B04B27] text-white text-xs font-semibold uppercase tracking-wider rounded-xl py-3.5 px-4 transition cursor-pointer">Добавить</button>
+                </div>
+            </div>
+            <p id="formError" class="text-xs font-mono-code text-[#C85A32] hidden"></p>
+        </form>
+
+        <!-- КАРТОЧКИ ПРОДУКТОВ -->
+        <div id="cardsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <!-- БАЗА ИЗ 520 РЕСТОРАННЫХ И ДОМАШНИХ РЕЦЕПТОВ -->
+        <section class="pt-10 border-t editorial-border space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="font-mono-code text-[11px] uppercase tracking-widest text-[#C85A32] block mb-1">Кулинарный архив · <span id="dbCountBadge">520 рецептов</span></span>
+                    <h3 class="font-editorial text-3xl font-semibold text-[#18231D]">Рецепты из базы по вашим продуктам</h3>
+                    <p id="comboSummary" class="text-xs text-[#5C665E] mt-1"></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="recipeCategoryFilter" onchange="loadDatabaseRecipes()" class="bg-[#FAF8F3] text-[#18231D] border editorial-border text-xs font-medium px-4 py-2.5 rounded-full focus:outline-none cursor-pointer">
+                        <option value="all">Все кухни и рестораны</option>
+                        <option value="Итальянская траттория">Итальянская траттория</option>
+                        <option value="Французское бистро">Французское бистро</option>
+                        <option value="Парижское кафе">Парижское кафе</option>
+                        <option value="Средиземноморская кухня">Средиземноморская кухня</option>
+                        <option value="Северная кухня">Северная кухня</option>
+                        <option value="Гриль-бар">Гриль-бар</option>
+                        <option value="Паназиатское бистро">Паназиатское бистро</option>
+                        <option value="Домашняя классика">Домашняя классика</option>
+                    </select>
+                    <button type="button" onclick="shuffleDatabaseRecipes()" class="bg-[#18231D] hover:bg-[#1B3B2B] text-[#F3EFE6] text-xs font-semibold uppercase tracking-widest px-5 py-2.5 rounded-full transition cursor-pointer">
+                        Показать ещё
+                    </button>
+                </div>
+            </div>
+            <div id="cabinetRecipesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+        </section>
+    </div>
+
+    <!-- ПОДВАЛ -->
+    <footer class="border-t editorial-border bg-[#FAF8F3] py-10 px-6 mt-16">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span class="font-editorial text-xl font-bold text-[#18231D]">Freshloop</span>
+            <span class="font-mono-code text-[11px] uppercase tracking-widest text-[#5C665E]">Chef Workspace Edition — 2026</span>
+        </div>
+    </footer>
+
+    <!-- ПЛАВАЮЩИЙ МАСКОТ В УГЛУ ЭКРАНА: ОЛИВЕР -->
+    <div id="oliverWidget" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end gap-3 max-w-[330px] sm:max-w-[360px]">
+        
+        <!-- ДИАЛОГОВОЕ ОКНО ОЛИВЕРА -->
+        <div id="oliverBubble" class="bg-[#FAF8F3] border border-[#18231D]/20 rounded-2xl p-5 shadow-2xl w-full space-y-3.5 transition-all">
+            <div class="flex items-center justify-between border-b editorial-border pb-2.5">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#C85A32]"></span>
+                        <span class="font-editorial text-lg font-bold text-[#18231D]">Оливер</span>
+                        <span id="oliverPhaseBadge" class="font-mono-code text-[10px] uppercase px-2 py-0.5 rounded-full bg-[#1B3B2B] text-[#F3EFE6]">Фаза 1: Росток</span>
+                    </div>
+                    <p id="oliverExpText" class="font-mono-code text-[10px] text-[#5C665E] mt-0.5">Опыт хранителя: 0 / 5 действий</p>
+                </div>
+                <button type="button" onclick="toggleOliverBubble(false)" class="font-mono-code text-xs text-[#5C665E] hover:text-[#18231D] px-1.5 py-0.5 cursor-pointer" title="Свернуть диалог">
+                    [—]
+                </button>
+            </div>
+
+            <!-- Текст реплики или онбординга -->
+            <div class="space-y-2">
+                <span id="oliverTag" class="font-mono-code text-[10px] uppercase tracking-widest text-[#C85A32] block">Знакомство</span>
+                <p id="oliverMessage" class="text-xs sm:text-[13px] text-[#18231D] leading-relaxed"></p>
+            </div>
+
+            <!-- Прогресс-бар фазы роста Оливера -->
+            <div class="w-full bg-[#E6E0D4] h-1.5 rounded-full overflow-hidden">
+                <div id="oliverProgressBar" class="bg-[#C85A32] h-full transition-all duration-500" style="width: 15%"></div>
+            </div>
+
+            <!-- Интерактивные кнопки Оливера -->
+            <div id="oliverControls" class="flex flex-wrap items-center justify-between gap-2 pt-1"></div>
+        </div>
+
+        <!-- АВАТАР ОЛИВЕРА В УГЛУ -->
+        <button type="button" onclick="handleOliverClick()" aria-label="Поговорить с Оливером" class="group relative bg-[#FAF8F3] hover:bg-[#F3EFE6] border-2 border-[#18231D] rounded-full p-2 shadow-xl transition-transform hover:scale-105 cursor-pointer flex items-center gap-2.5 pr-4">
+            <div id="oliverSvgContainer" class="w-12 h-12 oliver-float flex items-center justify-center"></div>
+            <div class="text-left">
+                <span class="block font-editorial text-base font-bold leading-none text-[#18231D]">Оливер</span>
+                <span id="oliverMiniStatus" class="font-mono-code text-[9px] uppercase tracking-wider text-[#C85A32]">Нажмите для совета</span>
+            </div>
+        </button>
+    </div>
+
+    <script>
+        // --- БАЗА ИЗ 520 РЕСТОРАННЫХ И ДОМАШНИХ РЕЦЕПТОВ ---
+        const RECIPES_DB = [{"id": 1, "t": "Паста с вялеными томатами и базиликом", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "томаты", "помидоры", "зелень"], "e": "pasta"}, {"id": 2, "t": "Паста в сливочно-чесночном соусе", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "чеснок", "молоко", "сливки"], "e": "pasta"}, {"id": 3, "t": "Паста с запеченным чесноком и травами", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "чеснок", "зелень"], "e": "pasta"}, {"id": 4, "t": "Паста с карамелизированным луком", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "лук"], "e": "pasta"}, {"id": 5, "t": "Паста под корочкой из выдержанного сыра", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "сыр", "пармезан", "моцарелла"], "e": "pasta"}, {"id": 6, "t": "Паста с лесными грибами и тимьяном", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "грибы", "шампиньоны"], "e": "pasta"}, {"id": 7, "t": "Паста со свежим шпинатом и лимонной цедрой", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "шпинат", "лимон"], "e": "pasta"}, {"id": 8, "t": "Паста в томатном соусе маринара", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "томаты", "помидоры", "чеснок"], "e": "pasta"}, {"id": 9, "t": "Паста с хрустящим беконом и пармезаном", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "свинина", "бекон", "сыр"], "e": "pasta"}, {"id": 10, "t": "Паста с авокадо и кунжутной заправкой", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "авокадо"], "e": "pasta"}, {"id": 11, "t": "Паста с печеным картофелем и розмарином", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "картофель", "картошка"], "e": "pasta"}, {"id": 12, "t": "Паста со сливочным соусом песто", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "сыр", "зелень", "чеснок"], "e": "pasta"}, {"id": 13, "t": "Паста с томлеными овощами и оливковым маслом", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "томаты", "лук"], "e": "pasta"}, {"id": 14, "t": "Паста в пряном медово-лимонном маринаде", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "лимон"], "e": "pasta"}, {"id": 15, "t": "Паста с нежным сливочным сыром", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "сыр", "молоко"], "e": "pasta"}, {"id": 16, "t": "Паста по-деревенски с золотистым луком", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "лук", "картофель"], "e": "pasta"}, {"id": 17, "t": "Паста с обжаренными шампиньонами", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "грибы", "шампиньоны"], "e": "pasta"}, {"id": 18, "t": "Паста с соусом из печеных томатов", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "томаты", "помидоры"], "e": "pasta"}, {"id": 19, "t": "Паста с зеленым горошком и мятой", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "зелень", "шпинат"], "e": "pasta"}, {"id": 20, "t": "Паста в легком бульоне с травами", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "лук", "чеснок", "зелень"], "e": "pasta"}, {"id": 21, "t": "Паста с яйцом пашот и трюфельным маслом", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "яйца", "яйцо"], "e": "pasta"}, {"id": 22, "t": "Паста с пряными травами Прованса", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "томаты", "чеснок"], "e": "pasta"}, {"id": 23, "t": "Паста с хрустящим луком-шалот", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "лук"], "e": "pasta"}, {"id": 24, "t": "Паста с лимонным маслом и каперсами", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "лимон"], "e": "pasta"}, {"id": 25, "t": "Паста с двойной порцией тягучего сыра", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "сыр", "моцарелла", "чеддер"], "e": "pasta"}, {"id": 26, "t": "Паста в густом соусе демиглас", "r": "Итальянская траттория", "m": "20 мин", "i": ["макароны", "паста", "спагетти", "лук", "грибы"], "e": "pasta"}, {"id": 27, "t": "Ризотто с вялеными томатами и базиликом", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "томаты", "помидоры", "зелень"], "e": "rice"}, {"id": 28, "t": "Ризотто в сливочно-чесночном соусе", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "чеснок", "молоко", "сливки"], "e": "rice"}, {"id": 29, "t": "Ризотто с запеченным чесноком и травами", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "чеснок", "зелень"], "e": "rice"}, {"id": 30, "t": "Ризотто с карамелизированным луком", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "лук"], "e": "rice"}, {"id": 31, "t": "Ризотто под корочкой из выдержанного сыра", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "сыр", "пармезан", "моцарелла"], "e": "rice"}, {"id": 32, "t": "Ризотто с лесными грибами и тимьяном", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "грибы", "шампиньоны"], "e": "rice"}, {"id": 33, "t": "Ризотто со свежим шпинатом и лимонной цедрой", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "шпинат", "лимон"], "e": "rice"}, {"id": 34, "t": "Ризотто в томатном соусе маринара", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "томаты", "помидоры", "чеснок"], "e": "rice"}, {"id": 35, "t": "Ризотто с хрустящим беконом и пармезаном", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "свинина", "бекон", "сыр"], "e": "rice"}, {"id": 36, "t": "Ризотто с авокадо и кунжутной заправкой", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "авокадо"], "e": "rice"}, {"id": 37, "t": "Ризотто с печеным картофелем и розмарином", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "картофель", "картошка"], "e": "rice"}, {"id": 38, "t": "Ризотто со сливочным соусом песто", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "сыр", "зелень", "чеснок"], "e": "rice"}, {"id": 39, "t": "Ризотто с томлеными овощами и оливковым маслом", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "томаты", "лук"], "e": "rice"}, {"id": 40, "t": "Ризотто в пряном медово-лимонном маринаде", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "лимон"], "e": "rice"}, {"id": 41, "t": "Ризотто с нежным сливочным сыром", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "сыр", "молоко"], "e": "rice"}, {"id": 42, "t": "Ризотто по-деревенски с золотистым луком", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "лук", "картофель"], "e": "rice"}, {"id": 43, "t": "Ризотто с обжаренными шампиньонами", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "грибы", "шампиньоны"], "e": "rice"}, {"id": 44, "t": "Ризотто с соусом из печеных томатов", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "томаты", "помидоры"], "e": "rice"}, {"id": 45, "t": "Ризотто с зеленым горошком и мятой", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "зелень", "шпинат"], "e": "rice"}, {"id": 46, "t": "Ризотто в легком бульоне с травами", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "лук", "чеснок", "зелень"], "e": "rice"}, {"id": 47, "t": "Ризотто с яйцом пашот и трюфельным маслом", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "яйца", "яйцо"], "e": "rice"}, {"id": 48, "t": "Ризотто с пряными травами Прованса", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "томаты", "чеснок"], "e": "rice"}, {"id": 49, "t": "Ризотто с хрустящим луком-шалот", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "лук"], "e": "rice"}, {"id": 50, "t": "Ризотто с лимонным маслом и каперсами", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "лимон"], "e": "rice"}, {"id": 51, "t": "Ризотто с двойной порцией тягучего сыра", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "сыр", "моцарелла", "чеддер"], "e": "rice"}, {"id": 52, "t": "Ризотто в густом соусе демиглас", "r": "Миланское бистро", "m": "35 мин", "i": ["рис", "лук", "грибы"], "e": "rice"}, {"id": 53, "t": "Тальятелле с вялеными томатами и базиликом", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "томаты", "помидоры", "зелень"], "e": "pasta"}, {"id": 54, "t": "Тальятелле в сливочно-чесночном соусе", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "чеснок", "молоко", "сливки"], "e": "pasta"}, {"id": 55, "t": "Тальятелле с запеченным чесноком и травами", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "чеснок", "зелень"], "e": "pasta"}, {"id": 56, "t": "Тальятелле с карамелизированным луком", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "лук"], "e": "pasta"}, {"id": 57, "t": "Тальятелле под корочкой из выдержанного сыра", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "сыр", "пармезан", "моцарелла"], "e": "pasta"}, {"id": 58, "t": "Тальятелле с лесными грибами и тимьяном", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "грибы", "шампиньоны"], "e": "pasta"}, {"id": 59, "t": "Тальятелле со свежим шпинатом и лимонной цедрой", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "шпинат", "лимон"], "e": "pasta"}, {"id": 60, "t": "Тальятелле в томатном соусе маринара", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "томаты", "помидоры", "чеснок"], "e": "pasta"}, {"id": 61, "t": "Тальятелле с хрустящим беконом и пармезаном", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "свинина", "бекон", "сыр"], "e": "pasta"}, {"id": 62, "t": "Тальятелле с авокадо и кунжутной заправкой", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "авокадо"], "e": "pasta"}, {"id": 63, "t": "Тальятелле с печеным картофелем и розмарином", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "картофель", "картошка"], "e": "pasta"}, {"id": 64, "t": "Тальятелле со сливочным соусом песто", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "сыр", "зелень", "чеснок"], "e": "pasta"}, {"id": 65, "t": "Тальятелле с томлеными овощами и оливковым маслом", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "томаты", "лук"], "e": "pasta"}, {"id": 66, "t": "Тальятелле в пряном медово-лимонном маринаде", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "лимон"], "e": "pasta"}, {"id": 67, "t": "Тальятелле с нежным сливочным сыром", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "сыр", "молоко"], "e": "pasta"}, {"id": 68, "t": "Тальятелле по-деревенски с золотистым луком", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "лук", "картофель"], "e": "pasta"}, {"id": 69, "t": "Тальятелле с обжаренными шампиньонами", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "грибы", "шампиньоны"], "e": "pasta"}, {"id": 70, "t": "Тальятелле с соусом из печеных томатов", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "томаты", "помидоры"], "e": "pasta"}, {"id": 71, "t": "Тальятелле с зеленым горошком и мятой", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "зелень", "шпинат"], "e": "pasta"}, {"id": 72, "t": "Тальятелле в легком бульоне с травами", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "лук", "чеснок", "зелень"], "e": "pasta"}, {"id": 73, "t": "Тальятелле с яйцом пашот и трюфельным маслом", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "яйца", "яйцо"], "e": "pasta"}, {"id": 74, "t": "Тальятелле с пряными травами Прованса", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "томаты", "чеснок"], "e": "pasta"}, {"id": 75, "t": "Тальятелле с хрустящим луком-шалот", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "лук"], "e": "pasta"}, {"id": 76, "t": "Тальятелле с лимонным маслом и каперсами", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "лимон"], "e": "pasta"}, {"id": 77, "t": "Тальятелле с двойной порцией тягучего сыра", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "сыр", "моцарелла", "чеддер"], "e": "pasta"}, {"id": 78, "t": "Тальятелле в густом соусе демиглас", "r": "Болонская кухня", "m": "22 мин", "i": ["макароны", "паста", "лук", "грибы"], "e": "pasta"}, {"id": 79, "t": "Картофельный гратен с вялеными томатами и базиликом", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "томаты", "помидоры", "зелень"], "e": "potato"}, {"id": 80, "t": "Картофельный гратен в сливочно-чесночном соусе", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "чеснок", "молоко", "сливки"], "e": "potato"}, {"id": 81, "t": "Картофельный гратен с запеченным чесноком и травами", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "чеснок", "зелень"], "e": "potato"}, {"id": 82, "t": "Картофельный гратен с карамелизированным луком", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "лук"], "e": "potato"}, {"id": 83, "t": "Картофельный гратен под корочкой из выдержанного сыра", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "сыр", "пармезан", "моцарелла"], "e": "potato"}, {"id": 84, "t": "Картофельный гратен с лесными грибами и тимьяном", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "грибы", "шампиньоны"], "e": "potato"}, {"id": 85, "t": "Картофельный гратен со свежим шпинатом и лимонной цедрой", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "шпинат", "лимон"], "e": "potato"}, {"id": 86, "t": "Картофельный гратен в томатном соусе маринара", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "томаты", "помидоры", "чеснок"], "e": "potato"}, {"id": 87, "t": "Картофельный гратен с хрустящим беконом и пармезаном", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "свинина", "бекон", "сыр"], "e": "potato"}, {"id": 88, "t": "Картофельный гратен с авокадо и кунжутной заправкой", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "авокадо"], "e": "potato"}, {"id": 89, "t": "Картофельный гратен с печеным картофелем и розмарином", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка"], "e": "potato"}, {"id": 90, "t": "Картофельный гратен со сливочным соусом песто", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "сыр", "зелень", "чеснок"], "e": "potato"}, {"id": 91, "t": "Картофельный гратен с томлеными овощами и оливковым маслом", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "томаты", "лук"], "e": "potato"}, {"id": 92, "t": "Картофельный гратен в пряном медово-лимонном маринаде", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "лимон"], "e": "potato"}, {"id": 93, "t": "Картофельный гратен с нежным сливочным сыром", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "сыр", "молоко"], "e": "potato"}, {"id": 94, "t": "Картофельный гратен по-деревенски с золотистым луком", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "лук"], "e": "potato"}, {"id": 95, "t": "Картофельный гратен с обжаренными шампиньонами", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "грибы", "шампиньоны"], "e": "potato"}, {"id": 96, "t": "Картофельный гратен с соусом из печеных томатов", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "томаты", "помидоры"], "e": "potato"}, {"id": 97, "t": "Картофельный гратен с зеленым горошком и мятой", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "зелень", "шпинат"], "e": "potato"}, {"id": 98, "t": "Картофельный гратен в легком бульоне с травами", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "лук", "чеснок", "зелень"], "e": "potato"}, {"id": 99, "t": "Картофельный гратен с яйцом пашот и трюфельным маслом", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "яйца", "яйцо"], "e": "potato"}, {"id": 100, "t": "Картофельный гратен с пряными травами Прованса", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "томаты", "чеснок"], "e": "potato"}, {"id": 101, "t": "Картофельный гратен с хрустящим луком-шалот", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "лук"], "e": "potato"}, {"id": 102, "t": "Картофельный гратен с лимонным маслом и каперсами", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "лимон"], "e": "potato"}, {"id": 103, "t": "Картофельный гратен с двойной порцией тягучего сыра", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "сыр", "моцарелла", "чеддер"], "e": "potato"}, {"id": 104, "t": "Картофельный гратен в густом соусе демиглас", "r": "Французское бистро", "m": "45 мин", "i": ["картофель", "картошка", "лук", "грибы"], "e": "potato"}, {"id": 105, "t": "Ньокки с вялеными томатами и базиликом", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "томаты", "помидоры", "зелень"], "e": "potato"}, {"id": 106, "t": "Ньокки в сливочно-чесночном соусе", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "чеснок", "молоко", "сливки"], "e": "potato"}, {"id": 107, "t": "Ньокки с запеченным чесноком и травами", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "чеснок", "зелень"], "e": "potato"}, {"id": 108, "t": "Ньокки с карамелизированным луком", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "лук"], "e": "potato"}, {"id": 109, "t": "Ньокки под корочкой из выдержанного сыра", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "сыр", "пармезан", "моцарелла"], "e": "potato"}, {"id": 110, "t": "Ньокки с лесными грибами и тимьяном", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "грибы", "шампиньоны"], "e": "potato"}, {"id": 111, "t": "Ньокки со свежим шпинатом и лимонной цедрой", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "шпинат", "лимон"], "e": "potato"}, {"id": 112, "t": "Ньокки в томатном соусе маринара", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "томаты", "помидоры", "чеснок"], "e": "potato"}, {"id": 113, "t": "Ньокки с хрустящим беконом и пармезаном", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "свинина", "бекон", "сыр"], "e": "potato"}, {"id": 114, "t": "Ньокки с авокадо и кунжутной заправкой", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "авокадо"], "e": "potato"}, {"id": 115, "t": "Ньокки с печеным картофелем и розмарином", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка"], "e": "potato"}, {"id": 116, "t": "Ньокки со сливочным соусом песто", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "сыр", "зелень", "чеснок"], "e": "potato"}, {"id": 117, "t": "Ньокки с томлеными овощами и оливковым маслом", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "томаты", "лук"], "e": "potato"}, {"id": 118, "t": "Ньокки в пряном медово-лимонном маринаде", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "лимон"], "e": "potato"}, {"id": 119, "t": "Ньокки с нежным сливочным сыром", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "сыр", "молоко"], "e": "potato"}, {"id": 120, "t": "Ньокки по-деревенски с золотистым луком", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "лук"], "e": "potato"}, {"id": 121, "t": "Ньокки с обжаренными шампиньонами", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "грибы", "шампиньоны"], "e": "potato"}, {"id": 122, "t": "Ньокки с соусом из печеных томатов", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "томаты", "помидоры"], "e": "potato"}, {"id": 123, "t": "Ньокки с зеленым горошком и мятой", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "зелень", "шпинат"], "e": "potato"}, {"id": 124, "t": "Ньокки в легком бульоне с травами", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "лук", "чеснок", "зелень"], "e": "potato"}, {"id": 125, "t": "Ньокки с яйцом пашот и трюфельным маслом", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "яйца", "яйцо"], "e": "potato"}, {"id": 126, "t": "Ньокки с пряными травами Прованса", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "томаты", "чеснок"], "e": "potato"}, {"id": 127, "t": "Ньокки с хрустящим луком-шалот", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "лук"], "e": "potato"}, {"id": 128, "t": "Ньокки с лимонным маслом и каперсами", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "лимон"], "e": "potato"}, {"id": 129, "t": "Ньокки с двойной порцией тягучего сыра", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "сыр", "моцарелла", "чеддер"], "e": "potato"}, {"id": 130, "t": "Ньокки в густом соусе демиглас", "r": "Тосканская кухня", "m": "30 мин", "i": ["картофель", "картошка", "лук", "грибы"], "e": "potato"}, {"id": 131, "t": "Боул с вялеными томатами и базиликом", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "томаты", "помидоры", "зелень"], "e": "rice"}, {"id": 132, "t": "Боул в сливочно-чесночном соусе", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "чеснок", "молоко", "сливки"], "e": "rice"}, {"id": 133, "t": "Боул с запеченным чесноком и травами", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "чеснок", "зелень"], "e": "rice"}, {"id": 134, "t": "Боул с карамелизированным луком", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "лук"], "e": "rice"}, {"id": 135, "t": "Боул под корочкой из выдержанного сыра", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "сыр", "пармезан", "моцарелла"], "e": "rice"}, {"id": 136, "t": "Боул с лесными грибами и тимьяном", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "грибы", "шампиньоны"], "e": "rice"}, {"id": 137, "t": "Боул со свежим шпинатом и лимонной цедрой", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "шпинат", "лимон"], "e": "rice"}, {"id": 138, "t": "Боул в томатном соусе маринара", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "томаты", "помидоры", "чеснок"], "e": "rice"}, {"id": 139, "t": "Боул с хрустящим беконом и пармезаном", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "свинина", "бекон", "сыр"], "e": "rice"}, {"id": 140, "t": "Боул с авокадо и кунжутной заправкой", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "авокадо"], "e": "rice"}, {"id": 141, "t": "Боул с печеным картофелем и розмарином", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "картофель", "картошка"], "e": "rice"}, {"id": 142, "t": "Боул со сливочным соусом песто", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "сыр", "зелень", "чеснок"], "e": "rice"}, {"id": 143, "t": "Боул с томлеными овощами и оливковым маслом", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "томаты", "лук"], "e": "rice"}, {"id": 144, "t": "Боул в пряном медово-лимонном маринаде", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "лимон"], "e": "rice"}, {"id": 145, "t": "Боул с нежным сливочным сыром", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "сыр", "молоко"], "e": "rice"}, {"id": 146, "t": "Боул по-деревенски с золотистым луком", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "лук", "картофель"], "e": "rice"}, {"id": 147, "t": "Боул с обжаренными шампиньонами", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "грибы", "шампиньоны"], "e": "rice"}, {"id": 148, "t": "Боул с соусом из печеных томатов", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "томаты", "помидоры"], "e": "rice"}, {"id": 149, "t": "Боул с зеленым горошком и мятой", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "зелень", "шпинат"], "e": "rice"}, {"id": 150, "t": "Боул в легком бульоне с травами", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "лук", "чеснок", "зелень"], "e": "rice"}, {"id": 151, "t": "Боул с яйцом пашот и трюфельным маслом", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "яйца", "яйцо"], "e": "rice"}, {"id": 152, "t": "Боул с пряными травами Прованса", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "томаты", "чеснок"], "e": "rice"}, {"id": 153, "t": "Боул с хрустящим луком-шалот", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "лук"], "e": "rice"}, {"id": 154, "t": "Боул с лимонным маслом и каперсами", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "лимон"], "e": "rice"}, {"id": 155, "t": "Боул с двойной порцией тягучего сыра", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "сыр", "моцарелла", "чеддер"], "e": "rice"}, {"id": 156, "t": "Боул в густом соусе демиглас", "r": "Городское гастро-кафе", "m": "20 мин", "i": ["рис", "лук", "грибы"], "e": "rice"}, {"id": 157, "t": "Фриттата с вялеными томатами и базиликом", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "томаты", "помидоры", "зелень"], "e": "egg"}, {"id": 158, "t": "Фриттата в сливочно-чесночном соусе", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "чеснок", "молоко", "сливки"], "e": "egg"}, {"id": 159, "t": "Фриттата с запеченным чесноком и травами", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "чеснок", "зелень"], "e": "egg"}, {"id": 160, "t": "Фриттата с карамелизированным луком", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "лук"], "e": "egg"}, {"id": 161, "t": "Фриттата под корочкой из выдержанного сыра", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "сыр", "пармезан", "моцарелла"], "e": "egg"}, {"id": 162, "t": "Фриттата с лесными грибами и тимьяном", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "грибы", "шампиньоны"], "e": "egg"}, {"id": 163, "t": "Фриттата со свежим шпинатом и лимонной цедрой", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "шпинат", "лимон"], "e": "egg"}, {"id": 164, "t": "Фриттата в томатном соусе маринара", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "томаты", "помидоры", "чеснок"], "e": "egg"}, {"id": 165, "t": "Фриттата с хрустящим беконом и пармезаном", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "свинина", "бекон", "сыр"], "e": "egg"}, {"id": 166, "t": "Фриттата с авокадо и кунжутной заправкой", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "авокадо"], "e": "egg"}, {"id": 167, "t": "Фриттата с печеным картофелем и розмарином", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "картофель", "картошка"], "e": "egg"}, {"id": 168, "t": "Фриттата со сливочным соусом песто", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "сыр", "зелень", "чеснок"], "e": "egg"}, {"id": 169, "t": "Фриттата с томлеными овощами и оливковым маслом", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "томаты", "лук"], "e": "egg"}, {"id": 170, "t": "Фриттата в пряном медово-лимонном маринаде", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "лимон"], "e": "egg"}, {"id": 171, "t": "Фриттата с нежным сливочным сыром", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "сыр", "молоко"], "e": "egg"}, {"id": 172, "t": "Фриттата по-деревенски с золотистым луком", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "лук", "картофель"], "e": "egg"}, {"id": 173, "t": "Фриттата с обжаренными шампиньонами", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "грибы", "шампиньоны"], "e": "egg"}, {"id": 174, "t": "Фриттата с соусом из печеных томатов", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "томаты", "помидоры"], "e": "egg"}, {"id": 175, "t": "Фриттата с зеленым горошком и мятой", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "зелень", "шпинат"], "e": "egg"}, {"id": 176, "t": "Фриттата в легком бульоне с травами", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "лук", "чеснок", "зелень"], "e": "egg"}, {"id": 177, "t": "Фриттата с яйцом пашот и трюфельным маслом", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо"], "e": "egg"}, {"id": 178, "t": "Фриттата с пряными травами Прованса", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "томаты", "чеснок"], "e": "egg"}, {"id": 179, "t": "Фриттата с хрустящим луком-шалот", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "лук"], "e": "egg"}, {"id": 180, "t": "Фриттата с лимонным маслом и каперсами", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "лимон"], "e": "egg"}, {"id": 181, "t": "Фриттата с двойной порцией тягучего сыра", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "сыр", "моцарелла", "чеддер"], "e": "egg"}, {"id": 182, "t": "Фриттата в густом соусе демиглас", "r": "Римский завтрак", "m": "18 мин", "i": ["яйца", "яйцо", "лук", "грибы"], "e": "egg"}, {"id": 183, "t": "Шакшука с вялеными томатами и базиликом", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "помидоры", "зелень"], "e": "egg"}, {"id": 184, "t": "Шакшука в сливочно-чесночном соусе", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "чеснок", "молоко", "сливки"], "e": "egg"}, {"id": 185, "t": "Шакшука с запеченным чесноком и травами", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "чеснок", "зелень"], "e": "egg"}, {"id": 186, "t": "Шакшука с карамелизированным луком", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "лук"], "e": "egg"}, {"id": 187, "t": "Шакшука под корочкой из выдержанного сыра", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "сыр", "пармезан", "моцарелла"], "e": "egg"}, {"id": 188, "t": "Шакшука с лесными грибами и тимьяном", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "грибы", "шампиньоны"], "e": "egg"}, {"id": 189, "t": "Шакшука со свежим шпинатом и лимонной цедрой", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "шпинат", "лимон"], "e": "egg"}, {"id": 190, "t": "Шакшука в томатном соусе маринара", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "помидоры", "чеснок"], "e": "egg"}, {"id": 191, "t": "Шакшука с хрустящим беконом и пармезаном", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "свинина", "бекон", "сыр"], "e": "egg"}, {"id": 192, "t": "Шакшука с авокадо и кунжутной заправкой", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "авокадо"], "e": "egg"}, {"id": 193, "t": "Шакшука с печеным картофелем и розмарином", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "картофель", "картошка"], "e": "egg"}, {"id": 194, "t": "Шакшука со сливочным соусом песто", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "сыр", "зелень", "чеснок"], "e": "egg"}, {"id": 195, "t": "Шакшука с томлеными овощами и оливковым маслом", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "лук"], "e": "egg"}, {"id": 196, "t": "Шакшука в пряном медово-лимонном маринаде", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "лимон"], "e": "egg"}, {"id": 197, "t": "Шакшука с нежным сливочным сыром", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "сыр", "молоко"], "e": "egg"}, {"id": 198, "t": "Шакшука по-деревенски с золотистым луком", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "лук", "картофель"], "e": "egg"}, {"id": 199, "t": "Шакшука с обжаренными шампиньонами", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "грибы", "шампиньоны"], "e": "egg"}, {"id": 200, "t": "Шакшука с соусом из печеных томатов", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "помидоры"], "e": "egg"}, {"id": 201, "t": "Шакшука с зеленым горошком и мятой", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "зелень", "шпинат"], "e": "egg"}, {"id": 202, "t": "Шакшука в легком бульоне с травами", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "лук", "чеснок", "зелень"], "e": "egg"}, {"id": 203, "t": "Шакшука с яйцом пашот и трюфельным маслом", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты"], "e": "egg"}, {"id": 204, "t": "Шакшука с пряными травами Прованса", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "чеснок"], "e": "egg"}, {"id": 205, "t": "Шакшука с хрустящим луком-шалот", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "лук"], "e": "egg"}, {"id": 206, "t": "Шакшука с лимонным маслом и каперсами", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "лимон"], "e": "egg"}, {"id": 207, "t": "Шакшука с двойной порцией тягучего сыра", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "сыр", "моцарелла", "чеддер"], "e": "egg"}, {"id": 208, "t": "Шакшука в густом соусе демиглас", "r": "Средиземноморская кухня", "m": "20 мин", "i": ["яйца", "яйцо", "томаты", "лук", "грибы"], "e": "egg"}, {"id": 209, "t": "Рагу с вялеными томатами и базиликом", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "томаты", "помидоры", "зелень"], "e": "beef"}, {"id": 210, "t": "Рагу в сливочно-чесночном соусе", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "чеснок", "молоко", "сливки"], "e": "beef"}, {"id": 211, "t": "Рагу с запеченным чесноком и травами", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "чеснок", "зелень"], "e": "beef"}, {"id": 212, "t": "Рагу с карамелизированным луком", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "лук"], "e": "beef"}, {"id": 213, "t": "Рагу под корочкой из выдержанного сыра", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "сыр", "пармезан", "моцарелла"], "e": "beef"}, {"id": 214, "t": "Рагу с лесными грибами и тимьяном", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "грибы", "шампиньоны"], "e": "beef"}, {"id": 215, "t": "Рагу со свежим шпинатом и лимонной цедрой", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "шпинат", "лимон"], "e": "beef"}, {"id": 216, "t": "Рагу в томатном соусе маринара", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "томаты", "помидоры", "чеснок"], "e": "beef"}, {"id": 217, "t": "Рагу с хрустящим беконом и пармезаном", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "свинина", "бекон", "сыр"], "e": "beef"}, {"id": 218, "t": "Рагу с авокадо и кунжутной заправкой", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "авокадо"], "e": "beef"}, {"id": 219, "t": "Рагу с печеным картофелем и розмарином", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "картофель", "картошка"], "e": "beef"}, {"id": 220, "t": "Рагу со сливочным соусом песто", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "сыр", "зелень", "чеснок"], "e": "beef"}, {"id": 221, "t": "Рагу с томлеными овощами и оливковым маслом", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "томаты", "лук"], "e": "beef"}, {"id": 222, "t": "Рагу в пряном медово-лимонном маринаде", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "лимон"], "e": "beef"}, {"id": 223, "t": "Рагу с нежным сливочным сыром", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "сыр", "молоко"], "e": "beef"}, {"id": 224, "t": "Рагу по-деревенски с золотистым луком", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "лук", "картофель"], "e": "beef"}, {"id": 225, "t": "Рагу с обжаренными шампиньонами", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "грибы", "шампиньоны"], "e": "beef"}, {"id": 226, "t": "Рагу с соусом из печеных томатов", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "томаты", "помидоры"], "e": "beef"}, {"id": 227, "t": "Рагу с зеленым горошком и мятой", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "зелень", "шпинат"], "e": "beef"}, {"id": 228, "t": "Рагу в легком бульоне с травами", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "лук", "чеснок", "зелень"], "e": "beef"}, {"id": 229, "t": "Рагу с яйцом пашот и трюфельным маслом", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "яйца", "яйцо"], "e": "beef"}, {"id": 230, "t": "Рагу с пряными травами Прованса", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "томаты", "чеснок"], "e": "beef"}, {"id": 231, "t": "Рагу с хрустящим луком-шалот", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "лук"], "e": "beef"}, {"id": 232, "t": "Рагу с лимонным маслом и каперсами", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "лимон"], "e": "beef"}, {"id": 233, "t": "Рагу с двойной порцией тягучего сыра", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "сыр", "моцарелла", "чеддер"], "e": "beef"}, {"id": 234, "t": "Рагу в густом соусе демиглас", "r": "Классическое бистро", "m": "50 мин", "i": ["говядина", "мясо", "фарш", "лук", "грибы"], "e": "beef"}, {"id": 235, "t": "Филе на гриле с вялеными томатами и базиликом", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "томаты", "помидоры", "зелень"], "e": "chicken"}, {"id": 236, "t": "Филе на гриле в сливочно-чесночном соусе", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "чеснок", "молоко", "сливки"], "e": "chicken"}, {"id": 237, "t": "Филе на гриле с запеченным чесноком и травами", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "чеснок", "зелень"], "e": "chicken"}, {"id": 238, "t": "Филе на гриле с карамелизированным луком", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "лук"], "e": "chicken"}, {"id": 239, "t": "Филе на гриле под корочкой из выдержанного сыра", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "сыр", "пармезан", "моцарелла"], "e": "chicken"}, {"id": 240, "t": "Филе на гриле с лесными грибами и тимьяном", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "грибы", "шампиньоны"], "e": "chicken"}, {"id": 241, "t": "Филе на гриле со свежим шпинатом и лимонной цедрой", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "шпинат", "лимон"], "e": "chicken"}, {"id": 242, "t": "Филе на гриле в томатном соусе маринара", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "томаты", "помидоры", "чеснок"], "e": "chicken"}, {"id": 243, "t": "Филе на гриле с хрустящим беконом и пармезаном", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "свинина", "бекон", "сыр"], "e": "chicken"}, {"id": 244, "t": "Филе на гриле с авокадо и кунжутной заправкой", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "авокадо"], "e": "chicken"}, {"id": 245, "t": "Филе на гриле с печеным картофелем и розмарином", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "картофель", "картошка"], "e": "chicken"}, {"id": 246, "t": "Филе на гриле со сливочным соусом песто", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "сыр", "зелень", "чеснок"], "e": "chicken"}, {"id": 247, "t": "Филе на гриле с томлеными овощами и оливковым маслом", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "томаты", "лук"], "e": "chicken"}, {"id": 248, "t": "Филе на гриле в пряном медово-лимонном маринаде", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "лимон"], "e": "chicken"}, {"id": 249, "t": "Филе на гриле с нежным сливочным сыром", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "сыр", "молоко"], "e": "chicken"}, {"id": 250, "t": "Филе на гриле по-деревенски с золотистым луком", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "лук", "картофель"], "e": "chicken"}, {"id": 251, "t": "Филе на гриле с обжаренными шампиньонами", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "грибы", "шампиньоны"], "e": "chicken"}, {"id": 252, "t": "Филе на гриле с соусом из печеных томатов", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "томаты", "помидоры"], "e": "chicken"}, {"id": 253, "t": "Филе на гриле с зеленым горошком и мятой", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "зелень", "шпинат"], "e": "chicken"}, {"id": 254, "t": "Филе на гриле в легком бульоне с травами", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "лук", "чеснок", "зелень"], "e": "chicken"}, {"id": 255, "t": "Филе на гриле с яйцом пашот и трюфельным маслом", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "яйца", "яйцо"], "e": "chicken"}, {"id": 256, "t": "Филе на гриле с пряными травами Прованса", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "томаты", "чеснок"], "e": "chicken"}, {"id": 257, "t": "Филе на гриле с хрустящим луком-шалот", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "лук"], "e": "chicken"}, {"id": 258, "t": "Филе на гриле с лимонным маслом и каперсами", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "лимон"], "e": "chicken"}, {"id": 259, "t": "Филе на гриле с двойной порцией тягучего сыра", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "сыр", "моцарелла", "чеддер"], "e": "chicken"}, {"id": 260, "t": "Филе на гриле в густом соусе демиглас", "r": "Гриль-бар", "m": "25 мин", "i": ["курица", "филе", "грудка", "лук", "грибы"], "e": "chicken"}, {"id": 261, "t": "Стейк-салат с вялеными томатами и базиликом", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "томаты", "помидоры", "зелень"], "e": "beef"}, {"id": 262, "t": "Стейк-салат в сливочно-чесночном соусе", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "чеснок", "молоко", "сливки"], "e": "beef"}, {"id": 263, "t": "Стейк-салат с запеченным чесноком и травами", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "чеснок", "зелень"], "e": "beef"}, {"id": 264, "t": "Стейк-салат с карамелизированным луком", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "лук"], "e": "beef"}, {"id": 265, "t": "Стейк-салат под корочкой из выдержанного сыра", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "сыр", "пармезан", "моцарелла"], "e": "beef"}, {"id": 266, "t": "Стейк-салат с лесными грибами и тимьяном", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "грибы", "шампиньоны"], "e": "beef"}, {"id": 267, "t": "Стейк-салат со свежим шпинатом и лимонной цедрой", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "шпинат", "лимон"], "e": "beef"}, {"id": 268, "t": "Стейк-салат в томатном соусе маринара", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "томаты", "помидоры", "чеснок"], "e": "beef"}, {"id": 269, "t": "Стейк-салат с хрустящим беконом и пармезаном", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "свинина", "бекон", "сыр"], "e": "beef"}, {"id": 270, "t": "Стейк-салат с авокадо и кунжутной заправкой", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "авокадо"], "e": "beef"}, {"id": 271, "t": "Стейк-салат с печеным картофелем и розмарином", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "картофель", "картошка"], "e": "beef"}, {"id": 272, "t": "Стейк-салат со сливочным соусом песто", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "сыр", "зелень", "чеснок"], "e": "beef"}, {"id": 273, "t": "Стейк-салат с томлеными овощами и оливковым маслом", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "томаты", "лук"], "e": "beef"}, {"id": 274, "t": "Стейк-салат в пряном медово-лимонном маринаде", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "лимон"], "e": "beef"}, {"id": 275, "t": "Стейк-салат с нежным сливочным сыром", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "сыр", "молоко"], "e": "beef"}, {"id": 276, "t": "Стейк-салат по-деревенски с золотистым луком", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "лук", "картофель"], "e": "beef"}, {"id": 277, "t": "Стейк-салат с обжаренными шампиньонами", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "грибы", "шампиньоны"], "e": "beef"}, {"id": 278, "t": "Стейк-салат с соусом из печеных томатов", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "томаты", "помидоры"], "e": "beef"}, {"id": 279, "t": "Стейк-салат с зеленым горошком и мятой", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "зелень", "шпинат"], "e": "beef"}, {"id": 280, "t": "Стейк-салат в легком бульоне с травами", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "лук", "чеснок", "зелень"], "e": "beef"}, {"id": 281, "t": "Стейк-салат с яйцом пашот и трюфельным маслом", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "яйца", "яйцо"], "e": "beef"}, {"id": 282, "t": "Стейк-салат с пряными травами Прованса", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "томаты", "чеснок"], "e": "beef"}, {"id": 283, "t": "Стейк-салат с хрустящим луком-шалот", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "лук"], "e": "beef"}, {"id": 284, "t": "Стейк-салат с лимонным маслом и каперсами", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "лимон"], "e": "beef"}, {"id": 285, "t": "Стейк-салат с двойной порцией тягучего сыра", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "сыр", "моцарелла", "чеддер"], "e": "beef"}, {"id": 286, "t": "Стейк-салат в густом соусе демиглас", "r": "Стейк-хаус", "m": "25 мин", "i": ["говядина", "мясо", "лук", "грибы"], "e": "beef"}, {"id": 287, "t": "Филе лосося с вялеными томатами и базиликом", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "томаты", "помидоры", "зелень"], "e": "salmon"}, {"id": 288, "t": "Филе лосося в сливочно-чесночном соусе", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "чеснок", "молоко", "сливки"], "e": "salmon"}, {"id": 289, "t": "Филе лосося с запеченным чесноком и травами", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "чеснок", "зелень"], "e": "salmon"}, {"id": 290, "t": "Филе лосося с карамелизированным луком", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "лук"], "e": "salmon"}, {"id": 291, "t": "Филе лосося под корочкой из выдержанного сыра", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "сыр", "пармезан", "моцарелла"], "e": "salmon"}, {"id": 292, "t": "Филе лосося с лесными грибами и тимьяном", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "грибы", "шампиньоны"], "e": "salmon"}, {"id": 293, "t": "Филе лосося со свежим шпинатом и лимонной цедрой", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "шпинат", "лимон"], "e": "salmon"}, {"id": 294, "t": "Филе лосося в томатном соусе маринара", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "томаты", "помидоры", "чеснок"], "e": "salmon"}, {"id": 295, "t": "Филе лосося с хрустящим беконом и пармезаном", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "свинина", "бекон", "сыр"], "e": "salmon"}, {"id": 296, "t": "Филе лосося с авокадо и кунжутной заправкой", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "авокадо"], "e": "salmon"}, {"id": 297, "t": "Филе лосося с печеным картофелем и розмарином", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "картофель", "картошка"], "e": "salmon"}, {"id": 298, "t": "Филе лосося со сливочным соусом песто", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "сыр", "зелень", "чеснок"], "e": "salmon"}, {"id": 299, "t": "Филе лосося с томлеными овощами и оливковым маслом", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "томаты", "лук"], "e": "salmon"}, {"id": 300, "t": "Филе лосося в пряном медово-лимонном маринаде", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "лимон"], "e": "salmon"}, {"id": 301, "t": "Филе лосося с нежным сливочным сыром", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "сыр", "молоко"], "e": "salmon"}, {"id": 302, "t": "Филе лосося по-деревенски с золотистым луком", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "лук", "картофель"], "e": "salmon"}, {"id": 303, "t": "Филе лосося с обжаренными шампиньонами", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "грибы", "шампиньоны"], "e": "salmon"}, {"id": 304, "t": "Филе лосося с соусом из печеных томатов", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "томаты", "помидоры"], "e": "salmon"}, {"id": 305, "t": "Филе лосося с зеленым горошком и мятой", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "зелень", "шпинат"], "e": "salmon"}, {"id": 306, "t": "Филе лосося в легком бульоне с травами", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "лук", "чеснок", "зелень"], "e": "salmon"}, {"id": 307, "t": "Филе лосося с яйцом пашот и трюфельным маслом", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "яйца", "яйцо"], "e": "salmon"}, {"id": 308, "t": "Филе лосося с пряными травами Прованса", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "томаты", "чеснок"], "e": "salmon"}, {"id": 309, "t": "Филе лосося с хрустящим луком-шалот", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "лук"], "e": "salmon"}, {"id": 310, "t": "Филе лосося с лимонным маслом и каперсами", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "лимон"], "e": "salmon"}, {"id": 311, "t": "Филе лосося с двойной порцией тягучего сыра", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "сыр", "моцарелла", "чеддер"], "e": "salmon"}, {"id": 312, "t": "Филе лосося в густом соусе демиглас", "r": "Северная кухня", "m": "22 мин", "i": ["рыба", "лосось", "семга", "форель", "лук", "грибы"], "e": "salmon"}, {"id": 313, "t": "Крем-суп с вялеными томатами и базиликом", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "томаты", "помидоры", "зелень"], "e": "mushroom"}, {"id": 314, "t": "Крем-суп в сливочно-чесночном соусе", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "чеснок", "молоко", "сливки"], "e": "mushroom"}, {"id": 315, "t": "Крем-суп с запеченным чесноком и травами", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "чеснок", "зелень"], "e": "mushroom"}, {"id": 316, "t": "Крем-суп с карамелизированным луком", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "лук"], "e": "mushroom"}, {"id": 317, "t": "Крем-суп под корочкой из выдержанного сыра", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "сыр", "пармезан", "моцарелла"], "e": "mushroom"}, {"id": 318, "t": "Крем-суп с лесными грибами и тимьяном", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны"], "e": "mushroom"}, {"id": 319, "t": "Крем-суп со свежим шпинатом и лимонной цедрой", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "шпинат", "лимон"], "e": "mushroom"}, {"id": 320, "t": "Крем-суп в томатном соусе маринара", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "томаты", "помидоры", "чеснок"], "e": "mushroom"}, {"id": 321, "t": "Крем-суп с хрустящим беконом и пармезаном", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "свинина", "бекон", "сыр"], "e": "mushroom"}, {"id": 322, "t": "Крем-суп с авокадо и кунжутной заправкой", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "авокадо"], "e": "mushroom"}, {"id": 323, "t": "Крем-суп с печеным картофелем и розмарином", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "картофель", "картошка"], "e": "mushroom"}, {"id": 324, "t": "Крем-суп со сливочным соусом песто", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "сыр", "зелень", "чеснок"], "e": "mushroom"}, {"id": 325, "t": "Крем-суп с томлеными овощами и оливковым маслом", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "томаты", "лук"], "e": "mushroom"}, {"id": 326, "t": "Крем-суп в пряном медово-лимонном маринаде", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "лимон"], "e": "mushroom"}, {"id": 327, "t": "Крем-суп с нежным сливочным сыром", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "сыр", "молоко"], "e": "mushroom"}, {"id": 328, "t": "Крем-суп по-деревенски с золотистым луком", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "лук", "картофель"], "e": "mushroom"}, {"id": 329, "t": "Крем-суп с обжаренными шампиньонами", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны"], "e": "mushroom"}, {"id": 330, "t": "Крем-суп с соусом из печеных томатов", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "томаты", "помидоры"], "e": "mushroom"}, {"id": 331, "t": "Крем-суп с зеленым горошком и мятой", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "зелень", "шпинат"], "e": "mushroom"}, {"id": 332, "t": "Крем-суп в легком бульоне с травами", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "лук", "чеснок", "зелень"], "e": "mushroom"}, {"id": 333, "t": "Крем-суп с яйцом пашот и трюфельным маслом", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "яйца", "яйцо"], "e": "mushroom"}, {"id": 334, "t": "Крем-суп с пряными травами Прованса", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "томаты", "чеснок"], "e": "mushroom"}, {"id": 335, "t": "Крем-суп с хрустящим луком-шалот", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "лук"], "e": "mushroom"}, {"id": 336, "t": "Крем-суп с лимонным маслом и каперсами", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "лимон"], "e": "mushroom"}, {"id": 337, "t": "Крем-суп с двойной порцией тягучего сыра", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "сыр", "моцарелла", "чеддер"], "e": "mushroom"}, {"id": 338, "t": "Крем-суп в густом соусе демиглас", "r": "Авторская кухня", "m": "30 мин", "i": ["грибы", "шампиньоны", "лук"], "e": "mushroom"}, {"id": 339, "t": "Теплый салат с вялеными томатами и базиликом", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "томаты", "помидоры"], "e": "spinach"}, {"id": 340, "t": "Теплый салат в сливочно-чесночном соусе", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "чеснок", "молоко", "сливки"], "e": "spinach"}, {"id": 341, "t": "Теплый салат с запеченным чесноком и травами", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "чеснок"], "e": "spinach"}, {"id": 342, "t": "Теплый салат с карамелизированным луком", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "лук"], "e": "spinach"}, {"id": 343, "t": "Теплый салат под корочкой из выдержанного сыра", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "сыр", "пармезан", "моцарелла"], "e": "spinach"}, {"id": 344, "t": "Теплый салат с лесными грибами и тимьяном", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "грибы", "шампиньоны"], "e": "spinach"}, {"id": 345, "t": "Теплый салат со свежим шпинатом и лимонной цедрой", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "лимон"], "e": "spinach"}, {"id": 346, "t": "Теплый салат в томатном соусе маринара", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "томаты", "помидоры", "чеснок"], "e": "spinach"}, {"id": 347, "t": "Теплый салат с хрустящим беконом и пармезаном", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "свинина", "бекон", "сыр"], "e": "spinach"}, {"id": 348, "t": "Теплый салат с авокадо и кунжутной заправкой", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "авокадо"], "e": "spinach"}, {"id": 349, "t": "Теплый салат с печеным картофелем и розмарином", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "картофель", "картошка"], "e": "spinach"}, {"id": 350, "t": "Теплый салат со сливочным соусом песто", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "сыр", "чеснок"], "e": "spinach"}, {"id": 351, "t": "Теплый салат с томлеными овощами и оливковым маслом", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "томаты", "лук"], "e": "spinach"}, {"id": 352, "t": "Теплый салат в пряном медово-лимонном маринаде", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "лимон"], "e": "spinach"}, {"id": 353, "t": "Теплый салат с нежным сливочным сыром", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "сыр", "молоко"], "e": "spinach"}, {"id": 354, "t": "Теплый салат по-деревенски с золотистым луком", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "лук", "картофель"], "e": "spinach"}, {"id": 355, "t": "Теплый салат с обжаренными шампиньонами", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "грибы", "шампиньоны"], "e": "spinach"}, {"id": 356, "t": "Теплый салат с соусом из печеных томатов", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "томаты", "помидоры"], "e": "spinach"}, {"id": 357, "t": "Теплый салат с зеленым горошком и мятой", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат"], "e": "spinach"}, {"id": 358, "t": "Теплый салат в легком бульоне с травами", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "лук", "чеснок"], "e": "spinach"}, {"id": 359, "t": "Теплый салат с яйцом пашот и трюфельным маслом", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "яйца", "яйцо"], "e": "spinach"}, {"id": 360, "t": "Теплый салат с пряными травами Прованса", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "томаты", "чеснок"], "e": "spinach"}, {"id": 361, "t": "Теплый салат с хрустящим луком-шалот", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "лук"], "e": "spinach"}, {"id": 362, "t": "Теплый салат с лимонным маслом и каперсами", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "лимон"], "e": "spinach"}, {"id": 363, "t": "Теплый салат с двойной порцией тягучего сыра", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "сыр", "моцарелла", "чеддер"], "e": "spinach"}, {"id": 364, "t": "Теплый салат в густом соусе демиглас", "r": "Гастробар", "m": "15 мин", "i": ["шпинат", "зелень", "салат", "лук", "грибы"], "e": "spinach"}, {"id": 365, "t": "Запеканка с вялеными томатами и базиликом", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "томаты", "помидоры", "зелень"], "e": "cheese"}, {"id": 366, "t": "Запеканка в сливочно-чесночном соусе", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "чеснок", "молоко", "сливки"], "e": "cheese"}, {"id": 367, "t": "Запеканка с запеченным чесноком и травами", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "чеснок", "зелень"], "e": "cheese"}, {"id": 368, "t": "Запеканка с карамелизированным луком", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "лук"], "e": "cheese"}, {"id": 369, "t": "Запеканка под корочкой из выдержанного сыра", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "пармезан"], "e": "cheese"}, {"id": 370, "t": "Запеканка с лесными грибами и тимьяном", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "грибы", "шампиньоны"], "e": "cheese"}, {"id": 371, "t": "Запеканка со свежим шпинатом и лимонной цедрой", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "шпинат", "лимон"], "e": "cheese"}, {"id": 372, "t": "Запеканка в томатном соусе маринара", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "томаты", "помидоры", "чеснок"], "e": "cheese"}, {"id": 373, "t": "Запеканка с хрустящим беконом и пармезаном", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "свинина", "бекон"], "e": "cheese"}, {"id": 374, "t": "Запеканка с авокадо и кунжутной заправкой", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "авокадо"], "e": "cheese"}, {"id": 375, "t": "Запеканка с печеным картофелем и розмарином", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "картофель", "картошка"], "e": "cheese"}, {"id": 376, "t": "Запеканка со сливочным соусом песто", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "зелень", "чеснок"], "e": "cheese"}, {"id": 377, "t": "Запеканка с томлеными овощами и оливковым маслом", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "томаты", "лук"], "e": "cheese"}, {"id": 378, "t": "Запеканка в пряном медово-лимонном маринаде", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "лимон"], "e": "cheese"}, {"id": 379, "t": "Запеканка с нежным сливочным сыром", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "молоко"], "e": "cheese"}, {"id": 380, "t": "Запеканка по-деревенски с золотистым луком", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "лук", "картофель"], "e": "cheese"}, {"id": 381, "t": "Запеканка с обжаренными шампиньонами", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "грибы", "шампиньоны"], "e": "cheese"}, {"id": 382, "t": "Запеканка с соусом из печеных томатов", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "томаты", "помидоры"], "e": "cheese"}, {"id": 383, "t": "Запеканка с зеленым горошком и мятой", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "зелень", "шпинат"], "e": "cheese"}, {"id": 384, "t": "Запеканка в легком бульоне с травами", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "лук", "чеснок", "зелень"], "e": "cheese"}, {"id": 385, "t": "Запеканка с яйцом пашот и трюфельным маслом", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "яйца", "яйцо"], "e": "cheese"}, {"id": 386, "t": "Запеканка с пряными травами Прованса", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "томаты", "чеснок"], "e": "cheese"}, {"id": 387, "t": "Запеканка с хрустящим луком-шалот", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "лук"], "e": "cheese"}, {"id": 388, "t": "Запеканка с лимонным маслом и каперсами", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "лимон"], "e": "cheese"}, {"id": 389, "t": "Запеканка с двойной порцией тягучего сыра", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "чеддер"], "e": "cheese"}, {"id": 390, "t": "Запеканка в густом соусе демиглас", "r": "Домашняя классика", "m": "35 мин", "i": ["сыр", "моцарелла", "лук", "грибы"], "e": "cheese"}, {"id": 391, "t": "Стир-фрай с вялеными томатами и базиликом", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "томаты", "помидоры", "зелень"], "e": "chicken"}, {"id": 392, "t": "Стир-фрай в сливочно-чесночном соусе", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "чеснок", "молоко", "сливки"], "e": "chicken"}, {"id": 393, "t": "Стир-фрай с запеченным чесноком и травами", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "чеснок", "зелень"], "e": "chicken"}, {"id": 394, "t": "Стир-фрай с карамелизированным луком", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "лук"], "e": "chicken"}, {"id": 395, "t": "Стир-фрай под корочкой из выдержанного сыра", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "сыр", "пармезан", "моцарелла"], "e": "chicken"}, {"id": 396, "t": "Стир-фрай с лесными грибами и тимьяном", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "грибы", "шампиньоны"], "e": "chicken"}, {"id": 397, "t": "Стир-фрай со свежим шпинатом и лимонной цедрой", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "шпинат", "лимон"], "e": "chicken"}, {"id": 398, "t": "Стир-фрай в томатном соусе маринара", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "томаты", "помидоры", "чеснок"], "e": "chicken"}, {"id": 399, "t": "Стир-фрай с хрустящим беконом и пармезаном", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "свинина", "бекон", "сыр"], "e": "chicken"}, {"id": 400, "t": "Стир-фрай с авокадо и кунжутной заправкой", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "авокадо"], "e": "chicken"}, {"id": 401, "t": "Стир-фрай с печеным картофелем и розмарином", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "картофель", "картошка"], "e": "chicken"}, {"id": 402, "t": "Стир-фрай со сливочным соусом песто", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "сыр", "зелень", "чеснок"], "e": "chicken"}, {"id": 403, "t": "Стир-фрай с томлеными овощами и оливковым маслом", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "томаты", "лук"], "e": "chicken"}, {"id": 404, "t": "Стир-фрай в пряном медово-лимонном маринаде", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "лимон"], "e": "chicken"}, {"id": 405, "t": "Стир-фрай с нежным сливочным сыром", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "сыр", "молоко"], "e": "chicken"}, {"id": 406, "t": "Стир-фрай по-деревенски с золотистым луком", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "лук", "картофель"], "e": "chicken"}, {"id": 407, "t": "Стир-фрай с обжаренными шампиньонами", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "грибы", "шампиньоны"], "e": "chicken"}, {"id": 408, "t": "Стир-фрай с соусом из печеных томатов", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "томаты", "помидоры"], "e": "chicken"}, {"id": 409, "t": "Стир-фрай с зеленым горошком и мятой", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "зелень", "шпинат"], "e": "chicken"}, {"id": 410, "t": "Стир-фрай в легком бульоне с травами", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "лук", "чеснок", "зелень"], "e": "chicken"}, {"id": 411, "t": "Стир-фрай с яйцом пашот и трюфельным маслом", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "яйца", "яйцо"], "e": "chicken"}, {"id": 412, "t": "Стир-фрай с пряными травами Прованса", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "томаты", "чеснок"], "e": "chicken"}, {"id": 413, "t": "Стир-фрай с хрустящим луком-шалот", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "лук"], "e": "chicken"}, {"id": 414, "t": "Стир-фрай с лимонным маслом и каперсами", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "лимон"], "e": "chicken"}, {"id": 415, "t": "Стир-фрай с двойной порцией тягучего сыра", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "сыр", "моцарелла", "чеддер"], "e": "chicken"}, {"id": 416, "t": "Стир-фрай в густом соусе демиглас", "r": "Паназиатское бистро", "m": "18 мин", "i": ["курица", "филе", "лук", "грибы"], "e": "chicken"}, {"id": 417, "t": "Кесадилья с вялеными томатами и базиликом", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "томаты", "помидоры", "зелень"], "e": "cheese"}, {"id": 418, "t": "Кесадилья в сливочно-чесночном соусе", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "чеснок", "молоко", "сливки"], "e": "cheese"}, {"id": 419, "t": "Кесадилья с запеченным чесноком и травами", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "чеснок", "зелень"], "e": "cheese"}, {"id": 420, "t": "Кесадилья с карамелизированным луком", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "лук"], "e": "cheese"}, {"id": 421, "t": "Кесадилья под корочкой из выдержанного сыра", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "пармезан", "моцарелла"], "e": "cheese"}, {"id": 422, "t": "Кесадилья с лесными грибами и тимьяном", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "грибы", "шампиньоны"], "e": "cheese"}, {"id": 423, "t": "Кесадилья со свежим шпинатом и лимонной цедрой", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "шпинат", "лимон"], "e": "cheese"}, {"id": 424, "t": "Кесадилья в томатном соусе маринара", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "томаты", "помидоры", "чеснок"], "e": "cheese"}, {"id": 425, "t": "Кесадилья с хрустящим беконом и пармезаном", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "свинина", "бекон"], "e": "cheese"}, {"id": 426, "t": "Кесадилья с авокадо и кунжутной заправкой", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "авокадо"], "e": "cheese"}, {"id": 427, "t": "Кесадилья с печеным картофелем и розмарином", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "картофель", "картошка"], "e": "cheese"}, {"id": 428, "t": "Кесадилья со сливочным соусом песто", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "зелень", "чеснок"], "e": "cheese"}, {"id": 429, "t": "Кесадилья с томлеными овощами и оливковым маслом", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "томаты", "лук"], "e": "cheese"}, {"id": 430, "t": "Кесадилья в пряном медово-лимонном маринаде", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "лимон"], "e": "cheese"}, {"id": 431, "t": "Кесадилья с нежным сливочным сыром", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "молоко"], "e": "cheese"}, {"id": 432, "t": "Кесадилья по-деревенски с золотистым луком", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "лук", "картофель"], "e": "cheese"}, {"id": 433, "t": "Кесадилья с обжаренными шампиньонами", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "грибы", "шампиньоны"], "e": "cheese"}, {"id": 434, "t": "Кесадилья с соусом из печеных томатов", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "томаты", "помидоры"], "e": "cheese"}, {"id": 435, "t": "Кесадилья с зеленым горошком и мятой", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "зелень", "шпинат"], "e": "cheese"}, {"id": 436, "t": "Кесадилья в легком бульоне с травами", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "лук", "чеснок", "зелень"], "e": "cheese"}, {"id": 437, "t": "Кесадилья с яйцом пашот и трюфельным маслом", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "яйца", "яйцо"], "e": "cheese"}, {"id": 438, "t": "Кесадилья с пряными травами Прованса", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "томаты", "чеснок"], "e": "cheese"}, {"id": 439, "t": "Кесадилья с хрустящим луком-шалот", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "лук"], "e": "cheese"}, {"id": 440, "t": "Кесадилья с лимонным маслом и каперсами", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "лимон"], "e": "cheese"}, {"id": 441, "t": "Кесадилья с двойной порцией тягучего сыра", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "моцарелла"], "e": "cheese"}, {"id": 442, "t": "Кесадилья в густом соусе демиглас", "r": "Латиноамериканский гриль", "m": "15 мин", "i": ["сыр", "чеддер", "лук", "грибы"], "e": "cheese"}, {"id": 443, "t": "Омлет пуляр с вялеными томатами и базиликом", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "томаты", "помидоры", "зелень"], "e": "egg"}, {"id": 444, "t": "Омлет пуляр в сливочно-чесночном соусе", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "чеснок", "сливки"], "e": "egg"}, {"id": 445, "t": "Омлет пуляр с запеченным чесноком и травами", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "чеснок", "зелень"], "e": "egg"}, {"id": 446, "t": "Омлет пуляр с карамелизированным луком", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "лук"], "e": "egg"}, {"id": 447, "t": "Омлет пуляр под корочкой из выдержанного сыра", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "сыр", "пармезан", "моцарелла"], "e": "egg"}, {"id": 448, "t": "Омлет пуляр с лесными грибами и тимьяном", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "грибы", "шампиньоны"], "e": "egg"}, {"id": 449, "t": "Омлет пуляр со свежим шпинатом и лимонной цедрой", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "шпинат", "лимон"], "e": "egg"}, {"id": 450, "t": "Омлет пуляр в томатном соусе маринара", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "томаты", "помидоры", "чеснок"], "e": "egg"}, {"id": 451, "t": "Омлет пуляр с хрустящим беконом и пармезаном", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "свинина", "бекон", "сыр"], "e": "egg"}, {"id": 452, "t": "Омлет пуляр с авокадо и кунжутной заправкой", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "авокадо"], "e": "egg"}, {"id": 453, "t": "Омлет пуляр с печеным картофелем и розмарином", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "картофель", "картошка"], "e": "egg"}, {"id": 454, "t": "Омлет пуляр со сливочным соусом песто", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "сыр", "зелень", "чеснок"], "e": "egg"}, {"id": 455, "t": "Омлет пуляр с томлеными овощами и оливковым маслом", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "томаты", "лук"], "e": "egg"}, {"id": 456, "t": "Омлет пуляр в пряном медово-лимонном маринаде", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "лимон"], "e": "egg"}, {"id": 457, "t": "Омлет пуляр с нежным сливочным сыром", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "сыр"], "e": "egg"}, {"id": 458, "t": "Омлет пуляр по-деревенски с золотистым луком", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "лук", "картофель"], "e": "egg"}, {"id": 459, "t": "Омлет пуляр с обжаренными шампиньонами", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "грибы", "шампиньоны"], "e": "egg"}, {"id": 460, "t": "Омлет пуляр с соусом из печеных томатов", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "томаты", "помидоры"], "e": "egg"}, {"id": 461, "t": "Омлет пуляр с зеленым горошком и мятой", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "зелень", "шпинат"], "e": "egg"}, {"id": 462, "t": "Омлет пуляр в легком бульоне с травами", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "лук", "чеснок", "зелень"], "e": "egg"}, {"id": 463, "t": "Омлет пуляр с яйцом пашот и трюфельным маслом", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко"], "e": "egg"}, {"id": 464, "t": "Омлет пуляр с пряными травами Прованса", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "томаты", "чеснок"], "e": "egg"}, {"id": 465, "t": "Омлет пуляр с хрустящим луком-шалот", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "лук"], "e": "egg"}, {"id": 466, "t": "Омлет пуляр с лимонным маслом и каперсами", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "лимон"], "e": "egg"}, {"id": 467, "t": "Омлет пуляр с двойной порцией тягучего сыра", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "сыр", "моцарелла", "чеддер"], "e": "egg"}, {"id": 468, "t": "Омлет пуляр в густом соусе демиглас", "r": "Парижское кафе", "m": "15 мин", "i": ["яйца", "яйцо", "молоко", "лук", "грибы"], "e": "egg"}, {"id": 469, "t": "Сливочное соте с вялеными томатами и базиликом", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "томаты", "помидоры", "зелень"], "e": "mushroom"}, {"id": 470, "t": "Сливочное соте в сливочно-чесночном соусе", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "чеснок", "молоко"], "e": "mushroom"}, {"id": 471, "t": "Сливочное соте с запеченным чесноком и травами", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "чеснок", "зелень"], "e": "mushroom"}, {"id": 472, "t": "Сливочное соте с карамелизированным луком", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "лук"], "e": "mushroom"}, {"id": 473, "t": "Сливочное соте под корочкой из выдержанного сыра", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "сыр", "пармезан", "моцарелла"], "e": "mushroom"}, {"id": 474, "t": "Сливочное соте с лесными грибами и тимьяном", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки"], "e": "mushroom"}, {"id": 475, "t": "Сливочное соте со свежим шпинатом и лимонной цедрой", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "шпинат", "лимон"], "e": "mushroom"}, {"id": 476, "t": "Сливочное соте в томатном соусе маринара", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "томаты", "помидоры", "чеснок"], "e": "mushroom"}, {"id": 477, "t": "Сливочное соте с хрустящим беконом и пармезаном", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "свинина", "бекон", "сыр"], "e": "mushroom"}, {"id": 478, "t": "Сливочное соте с авокадо и кунжутной заправкой", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "авокадо"], "e": "mushroom"}, {"id": 479, "t": "Сливочное соте с печеным картофелем и розмарином", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "картофель", "картошка"], "e": "mushroom"}, {"id": 480, "t": "Сливочное соте со сливочным соусом песто", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "сыр", "зелень", "чеснок"], "e": "mushroom"}, {"id": 481, "t": "Сливочное соте с томлеными овощами и оливковым маслом", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "томаты", "лук"], "e": "mushroom"}, {"id": 482, "t": "Сливочное соте в пряном медово-лимонном маринаде", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "лимон"], "e": "mushroom"}, {"id": 483, "t": "Сливочное соте с нежным сливочным сыром", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "сыр", "молоко"], "e": "mushroom"}, {"id": 484, "t": "Сливочное соте по-деревенски с золотистым луком", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "лук", "картофель"], "e": "mushroom"}, {"id": 485, "t": "Сливочное соте с обжаренными шампиньонами", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки"], "e": "mushroom"}, {"id": 486, "t": "Сливочное соте с соусом из печеных томатов", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "томаты", "помидоры"], "e": "mushroom"}, {"id": 487, "t": "Сливочное соте с зеленым горошком и мятой", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "зелень", "шпинат"], "e": "mushroom"}, {"id": 488, "t": "Сливочное соте в легком бульоне с травами", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "лук", "чеснок", "зелень"], "e": "mushroom"}, {"id": 489, "t": "Сливочное соте с яйцом пашот и трюфельным маслом", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "яйца", "яйцо"], "e": "mushroom"}, {"id": 490, "t": "Сливочное соте с пряными травами Прованса", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "томаты", "чеснок"], "e": "mushroom"}, {"id": 491, "t": "Сливочное соте с хрустящим луком-шалот", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "лук"], "e": "mushroom"}, {"id": 492, "t": "Сливочное соте с лимонным маслом и каперсами", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "лимон"], "e": "mushroom"}, {"id": 493, "t": "Сливочное соте с двойной порцией тягучего сыра", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "сыр", "моцарелла", "чеддер"], "e": "mushroom"}, {"id": 494, "t": "Сливочное соте в густом соусе демиглас", "r": "Европейская классика", "m": "20 мин", "i": ["грибы", "шампиньоны", "сливки", "лук"], "e": "mushroom"}, {"id": 495, "t": "Пряное карри с вялеными томатами и базиликом", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "томаты", "помидоры", "зелень"], "e": "beans"}, {"id": 496, "t": "Пряное карри в сливочно-чесночном соусе", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "чеснок", "молоко", "сливки"], "e": "beans"}, {"id": 497, "t": "Пряное карри с запеченным чесноком и травами", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "чеснок", "зелень"], "e": "beans"}, {"id": 498, "t": "Пряное карри с карамелизированным луком", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "лук"], "e": "beans"}, {"id": 499, "t": "Пряное карри под корочкой из выдержанного сыра", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "сыр", "пармезан", "моцарелла"], "e": "beans"}, {"id": 500, "t": "Пряное карри с лесными грибами и тимьяном", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "грибы", "шампиньоны"], "e": "beans"}, {"id": 501, "t": "Пряное карри со свежим шпинатом и лимонной цедрой", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "шпинат", "лимон"], "e": "beans"}, {"id": 502, "t": "Пряное карри в томатном соусе маринара", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "томаты", "помидоры", "чеснок"], "e": "beans"}, {"id": 503, "t": "Пряное карри с хрустящим беконом и пармезаном", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "свинина", "бекон", "сыр"], "e": "beans"}, {"id": 504, "t": "Пряное карри с авокадо и кунжутной заправкой", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "авокадо"], "e": "beans"}, {"id": 505, "t": "Пряное карри с печеным картофелем и розмарином", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "картофель", "картошка"], "e": "beans"}, {"id": 506, "t": "Пряное карри со сливочным соусом песто", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "сыр", "зелень", "чеснок"], "e": "beans"}, {"id": 507, "t": "Пряное карри с томлеными овощами и оливковым маслом", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "томаты", "лук"], "e": "beans"}, {"id": 508, "t": "Пряное карри в пряном медово-лимонном маринаде", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "лимон"], "e": "beans"}, {"id": 509, "t": "Пряное карри с нежным сливочным сыром", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "сыр", "молоко"], "e": "beans"}, {"id": 510, "t": "Пряное карри по-деревенски с золотистым луком", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "лук", "картофель"], "e": "beans"}, {"id": 511, "t": "Пряное карри с обжаренными шампиньонами", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "грибы", "шампиньоны"], "e": "beans"}, {"id": 512, "t": "Пряное карри с соусом из печеных томатов", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "томаты", "помидоры"], "e": "beans"}, {"id": 513, "t": "Пряное карри с зеленым горошком и мятой", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "зелень", "шпинат"], "e": "beans"}, {"id": 514, "t": "Пряное карри в легком бульоне с травами", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "лук", "чеснок", "зелень"], "e": "beans"}, {"id": 515, "t": "Пряное карри с яйцом пашот и трюфельным маслом", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "яйца", "яйцо"], "e": "beans"}, {"id": 516, "t": "Пряное карри с пряными травами Прованса", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "томаты", "чеснок"], "e": "beans"}, {"id": 517, "t": "Пряное карри с хрустящим луком-шалот", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "лук"], "e": "beans"}, {"id": 518, "t": "Пряное карри с лимонным маслом и каперсами", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "лимон"], "e": "beans"}, {"id": 519, "t": "Пряное карри с двойной порцией тягучего сыра", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "сыр", "моцарелла", "чеддер"], "e": "beans"}, {"id": 520, "t": "Пряное карри в густом соусе демиглас", "r": "Восточная кухня", "m": "30 мин", "i": ["фасоль", "нут", "чечевиц", "чечевица", "лук", "грибы"], "e": "beans"}];
+
+        // --- СОСТОЯНИЕ ПОЛЬЗОВАТЕЛЯ И ИНВЕНТАРЯ ---
+        let currentUser = JSON.parse(localStorage.getItem('freshloop_active_user') || 'null');
+        let filterMode = 'all';
+        let recipeOffset = 0;
+
+        // Прогресс и фазы эволюции маскота Оливера
+        let oliverStats = JSON.parse(localStorage.getItem('freshloop_oliver_stats') || 'null') || {
+            xp: 0,
+            onboarded: false,
+            firstVisitDate: new Date().toISOString()
+        };
+
+        let onboardingStep = 0;
+        let bubbleOpen = true;
+
+        const onboardingScript = [
+            {
+                tag: 'Обучение · Шаг 1 из 4',
+                text: 'Привет! Я Оливер, твой кухонный хранитель. Я живу в этом углу, слежу за свежестью твоих запасов и расту вместе с тем, как ты заботишься о продуктах.'
+            },
+            {
+                tag: 'Обучение · Шаг 2 из 4',
+                text: 'В «Кабинете шефа» добавляй продукты, которые есть дома, указывай полку и срок годности. Я сразу предупрежу, если какой-то продукт пора срочно приготовить.'
+            },
+            {
+                tag: 'Обучение · Шаг 3 из 4',
+                text: 'Если в холодильнике станет пусто или закончится важный базовый продукт, я напомню пополнить запасы при следующем походе в магазин.'
+            },
+            {
+                tag: 'Обучение · Шаг 4 из 4',
+                text: 'Ниже под списком продуктов подключена база из 520 ресторанных и домашних рецептов — она сама подбирает блюда из комбинации твоих ингредиентов. Начнём!'
+            }
+        ];
+
+        const oliverPhases = [
+            {
+                minXp: 0,
+                maxXp: 5,
+                phaseNum: 1,
+                title: 'Фаза 1: Росток',
+                desc: 'Юный росток базилика. Только начинает изучать твою кухню.'
+            },
+            {
+                minXp: 5,
+                maxXp: 15,
+                phaseNum: 2,
+                title: 'Фаза 2: Саженец',
+                desc: 'Окрепший саженец с поварским шарфом. Внимательно следит за сроками.'
+            },
+            {
+                minXp: 15,
+                maxXp: 30,
+                phaseNum: 3,
+                title: 'Фаза 3: Оливковое дерево',
+                desc: 'Благородная олива с золотым плодом. Мастер сочетания вкусов.'
+            },
+            {
+                minXp: 30,
+                maxXp: 100,
+                phaseNum: 4,
+                title: 'Фаза 4: Гранд-Шеф',
+                desc: 'Легендарный хранитель кухни в высоком поварском колпаке.'
+            }
+        ];
+
+        function getCurrentPhase() {
+            for (let i = oliverPhases.length - 1; i >= 0; i--) {
+                if (oliverStats.xp >= oliverPhases[i].minXp) {
+                    return oliverPhases[i];
+                }
+            }
+            return oliverPhases[0];
+        }
+
+        function saveOliverStats() {
+            localStorage.setItem('freshloop_oliver_stats', JSON.stringify(oliverStats));
+        }
+
+        function addOliverXp(points, customReply) {
+            const prevPhase = getCurrentPhase().phaseNum;
+            oliverStats.xp += points;
+            saveOliverStats();
+            const newPhase = getCurrentPhase();
+            renderOliverAvatar();
+
+            if (newPhase.phaseNum > prevPhase) {
+                showOliverMessage(
+                    'Новая эволюция!',
+                    `Поздравляю! Благодаря твоей осознанности я перешёл на новый уровень — ${newPhase.title}. ${newPhase.desc}`
+                );
+            } else if (customReply) {
+                showOliverMessage(customReply.tag, customReply.text);
+            } else {
+                updateOliverSmartComment();
+            }
+        }
+
+        // Красивый минималистичный SVG-маскот Оливер с 4 фазами эволюции
+        function renderOliverAvatar() {
+            const container = document.getElementById('oliverSvgContainer');
+            const phase = getCurrentPhase();
+            let svg = '';
+
+            if (phase.phaseNum === 1) {
+                svg = `
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <circle cx="50" cy="50" r="46" fill="#F3EFE6" />
+                    <path d="M30 62 C30 42, 70 42, 70 62 C70 78, 60 84, 50 84 C40 84, 30 78, 30 62 Z" fill="#1B3B2B"/>
+                    <g class="oliver-leaf">
+                        <path d="M50 45 Q50 28 36 24 Q42 38 50 42" fill="#C85A32"/>
+                        <path d="M50 45 Q52 26 66 22 Q60 36 50 42" fill="#4D7C5D"/>
+                    </g>
+                    <g class="oliver-eyes">
+                        <circle cx="42" cy="60" r="3.2" fill="#FAF8F3"/>
+                        <circle cx="58" cy="60" r="3.2" fill="#FAF8F3"/>
+                        <circle cx="42.8" cy="59.5" r="1.2" fill="#18231D"/>
+                        <circle cx="58.8" cy="59.5" r="1.2" fill="#18231D"/>
+                    </g>
+                    <ellipse cx="36" cy="65" rx="3" ry="1.8" fill="#C85A32" opacity="0.7"/>
+                    <ellipse cx="64" cy="65" rx="3" ry="1.8" fill="#C85A32" opacity="0.7"/>
+                    <path d="M46 67 Q50 71 54 67" stroke="#FAF8F3" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </svg>`;
+            } else if (phase.phaseNum === 2) {
+                svg = `
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <circle cx="50" cy="50" r="46" fill="#F3EFE6" />
+                    <path d="M28 60 C28 38, 72 38, 72 60 C72 79, 61 86, 50 86 C39 86, 28 79, 28 60 Z" fill="#1B3B2B"/>
+                    <g class="oliver-leaf">
+                        <path d="M50 42 L50 24" stroke="#4D7C5D" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M50 32 Q34 22 30 32 Q40 38 50 34" fill="#4D7C5D"/>
+                        <path d="M50 28 Q66 18 70 28 Q60 34 50 30" fill="#C85A32"/>
+                    </g>
+                    <path d="M31 72 Q50 78 69 72 L66 79 Q50 84 34 79 Z" fill="#C85A32"/>
+                    <g class="oliver-eyes">
+                        <circle cx="42" cy="57" r="3.5" fill="#FAF8F3"/>
+                        <circle cx="58" cy="57" r="3.5" fill="#FAF8F3"/>
+                        <circle cx="43" cy="56.5" r="1.3" fill="#18231D"/>
+                        <circle cx="59" cy="56.5" r="1.3" fill="#18231D"/>
+                    </g>
+                    <path d="M45 64 Q50 69 55 64" stroke="#FAF8F3" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                </svg>`;
+            } else if (phase.phaseNum === 3) {
+                svg = `
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <circle cx="50" cy="50" r="46" fill="#F3EFE6" />
+                    <circle cx="36" cy="34" r="14" fill="#2E5A44"/>
+                    <circle cx="64" cy="34" r="14" fill="#2E5A44"/>
+                    <circle cx="50" cy="27" r="16" fill="#1B3B2B"/>
+                    <ellipse cx="66" cy="38" rx="4" ry="5.5" fill="#D99B26" transform="rotate(20 66 38)"/>
+                    <path d="M30 62 C30 43, 70 43, 70 62 C70 80, 60 86, 50 86 C40 86, 30 80, 30 62 Z" fill="#1B3B2B"/>
+                    <g class="oliver-eyes">
+                        <circle cx="42" cy="60" r="3.5" fill="#FAF8F3"/>
+                        <circle cx="58" cy="60" r="3.5" fill="#FAF8F3"/>
+                        <circle cx="43" cy="59.5" r="1.3" fill="#18231D"/>
+                        <circle cx="59" cy="59.5" r="1.3" fill="#18231D"/>
+                    </g>
+                    <path d="M44 68 Q50 74 56 68" stroke="#FAF8F3" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                </svg>`;
+            } else {
+                svg = `
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <circle cx="50" cy="50" r="46" fill="#F3EFE6" />
+                    <path d="M34 42 L34 31 C28 31, 28 20, 37 19 C40 12, 60 12, 63 19 C72 20, 72 31, 66 31 L66 42 Z" fill="#FAF8F3" stroke="#18231D" stroke-width="2"/>
+                    <rect x="34" y="37" width="32" height="5" fill="#C85A32"/>
+                    <path d="M29 63 C29 44, 71 44, 71 63 C71 81, 61 87, 50 87 C39 87, 29 81, 29 63 Z" fill="#1B3B2B"/>
+                    <g class="oliver-eyes">
+                        <circle cx="42" cy="61" r="3.5" fill="#FAF8F3"/>
+                        <circle cx="58" cy="61" r="3.5" fill="#FAF8F3"/>
+                        <circle cx="43" cy="60.5" r="1.3" fill="#18231D"/>
+                        <circle cx="59" cy="60.5" r="1.3" fill="#18231D"/>
+                    </g>
+                    <path d="M44 69 Q50 75 56 69" stroke="#D99B26" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                </svg>`;
+            }
+
+            container.innerHTML = svg;
+            document.getElementById('oliverPhaseBadge').textContent = phase.title;
+            const nextGoal = phase.maxXp;
+            document.getElementById('oliverExpText').textContent = `Опыт хранителя: ${oliverStats.xp} / ${nextGoal} действий`;
+            const pct = Math.min(100, Math.max(10, Math.round(((oliverStats.xp - phase.minXp) / (phase.maxXp - phase.minXp)) * 100)));
+            document.getElementById('oliverProgressBar').style.width = `${pct}%`;
+        }
+
+        function toggleOliverBubble(forceState) {
+            const bubble = document.getElementById('oliverBubble');
+            bubbleOpen = typeof forceState === 'boolean' ? forceState : !bubbleOpen;
+            if (bubbleOpen) {
+                bubble.classList.remove('hidden');
+            } else {
+                bubble.classList.add('hidden');
+            }
+        }
+
+        function handleOliverClick() {
+            if (!bubbleOpen) {
+                toggleOliverBubble(true);
+            }
+            if (!oliverStats.onboarded) {
+                renderOnboarding();
+            } else {
+                updateOliverSmartComment();
+            }
+        }
+
+        function startOnboarding() {
+            onboardingStep = 0;
+            oliverStats.onboarded = false;
+            toggleOliverBubble(true);
+            renderOnboarding();
+        }
+
+        function renderOnboarding() {
+            const step = onboardingScript[onboardingStep];
+            document.getElementById('oliverTag').textContent = step.tag;
+            document.getElementById('oliverMessage').textContent = step.text;
+            document.getElementById('oliverMiniStatus').textContent = 'Обучение';
+
+            const controls = document.getElementById('oliverControls');
+            const isLast = onboardingStep === onboardingScript.length - 1;
+            controls.innerHTML = `
+                <button type="button" onclick="finishOnboarding()" class="font-mono-code text-[10px] uppercase text-[#5C665E] hover:text-[#18231D] cursor-pointer">
+                    Пропустить
+                </button>
+                <button type="button" onclick="nextOnboardingStep()" class="bg-[#1B3B2B] hover:bg-[#11261B] text-[#F3EFE6] font-mono-code text-[11px] uppercase px-4 py-1.5 rounded-full transition cursor-pointer">
+                    ${isLast ? 'Понятно, к делу' : 'Далее'}
+                </button>
+            `;
+        }
+
+        function nextOnboardingStep() {
+            if (onboardingStep < onboardingScript.length - 1) {
+                onboardingStep++;
+                renderOnboarding();
+            } else {
+                finishOnboarding();
+            }
+        }
+
+        function finishOnboarding() {
+            oliverStats.onboarded = true;
+            if (oliverStats.xp === 0) oliverStats.xp = 1;
+            saveOliverStats();
+            renderOliverAvatar();
+            switchView('cabinet');
+            updateOliverSmartComment();
+        }
+
+        function showOliverMessage(tag, text) {
+            document.getElementById('oliverTag').textContent = tag;
+            document.getElementById('oliverMessage').textContent = text;
+            document.getElementById('oliverMiniStatus').textContent = tag;
+
+            const controls = document.getElementById('oliverControls');
+            controls.innerHTML = `
+                <button type="button" onclick="startOnboarding()" class="font-mono-code text-[10px] uppercase text-[#5C665E] hover:text-[#18231D] cursor-pointer">
+                    Обучение
+                </button>
+                <div class="flex gap-1.5">
+                    <button type="button" onclick="simulateEvolutionStep()" class="bg-[#F3EFE6] hover:bg-[#E6E0D4] text-[#18231D] border editorial-border font-mono-code text-[10px] uppercase px-2.5 py-1.5 rounded-full transition cursor-pointer" title="Посмотреть следующую фазу роста">
+                        +Опыт
+                    </button>
+                    <button type="button" onclick="updateOliverSmartComment()" class="bg-[#C85A32] hover:bg-[#B04B27] text-white font-mono-code text-[10px] uppercase px-3 py-1.5 rounded-full transition cursor-pointer">
+                        Совет
+                    </button>
+                </div>
+            `;
+        }
+
+        function simulateEvolutionStep() {
+            addOliverXp(5);
+        }
+
+        function updateOliverSmartComment() {
+            const userName = currentUser && currentUser.name ? currentUser.name : 'шеф';
+
+            if (inventory.length === 0) {
+                showOliverMessage(
+                    'Пора пополнить запасы',
+                    `${userName}, полки сейчас совсем пустые. Добавь хотя бы 2–3 продукта (например, макароны, томаты и сыр), и я подберу блюда из базы в 520 рецептов.`
+                );
+                return;
+            }
+
+            const expired = inventory.filter(i => calculateDaysLeft(i.expiry_date) < 0);
+            const expiringSoon = inventory.filter(i => {
+                const d = calculateDaysLeft(i.expiry_date);
+                return d >= 0 && d <= 2;
+            });
+
+            if (expired.length > 0) {
+                showOliverMessage(
+                    'Проверка свежести',
+                    `${userName}, у продукта «${expired[0].name}» вышел срок годности. Осмотри его и нажми «Списать», чтобы не занимать место в списке.`
+                );
+                return;
+            }
+
+            if (expiringSoon.length > 0) {
+                const item = expiringSoon[0];
+                const d = calculateDaysLeft(item.expiry_date);
+                const whenText = d === 0 ? 'истекает сегодня' : `осталось ${d} дн.`;
+                showOliverMessage(
+                    'Используй в первую очередь',
+                    `Внимание, ${userName}: у «${item.name}» (${whenText}). Я уже поднял рецепты с этим продуктом в начало списка ниже!`
+                );
+                return;
+            }
+
+            const zonesPresent = new Set(inventory.map(i => i.zone));
+            if (!zonesPresent.has('Холодильник')) {
+                showOliverMessage(
+                    'Напоминание о покупках',
+                    `${userName}, в «Холодильнике» пока ни одной записи. Стоит пополнить свежие овощи, зелень или молочные продукты.`
+                );
+                return;
+            }
+
+            if (inventory.length < 3) {
+                showOliverMessage(
+                    'Совет по комбинации',
+                    `Сейчас у тебя ${inventory.length} поз. Добавь ещё один базовый ингредиент (например, сыр, чеснок или курицу) — так комбинация блюд станет богаче.`
+                );
+                return;
+            }
+
+            const tips = [
+                `Отличный порядок, ${userName}! Все ${inventory.length} продуктов свежие. Можешь выбрать любой из 520 рецептов в каталоге ниже.`,
+                `Совет хранителя: держи томаты и картофель в прохладной кладовой, а зелень и сыр — в холодильнике, чтобы они дольше сохраняли вкус.`,
+                `Если планируешь ужин на двоих, загляни в фильтр «Итальянская траттория» или «Французское бистро» — там много блюд из твоих запасов.`
+            ];
+            const randomTip = tips[Math.floor(Math.random() * tips.length)];
+            showOliverMessage('Совет Оливера', randomTip);
+        }
+
+        // --- УПРАВЛЕНИЕ ИНВЕНТАРЁМ И ПРОФИЛЕМ ---
+        function getFutureDateString(daysToAdd) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysToAdd);
+            return d.toISOString().split('T')[0];
+        }
+
+        let inventory = [
+            { id: 1, name: 'Макароны', zone: 'Кладовая', quantity: 1, unit: 'уп.', expiry_date: getFutureDateString(25) },
+            { id: 2, name: 'Томаты', zone: 'Холодильник', quantity: 3, unit: 'шт.', expiry_date: getFutureDateString(2) }
+        ];
+
+        function openAuthModal() {
+            const modal = document.getElementById('authModal');
+            if (currentUser) {
+                document.getElementById('authName').value = currentUser.name || '';
+                document.getElementById('authEmail').value = currentUser.email || '';
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('authModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('authForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('authName').value.trim() || 'Шеф';
+            const email = document.getElementById('authEmail').value.trim();
+            currentUser = { name, email };
+            localStorage.setItem('freshloop_active_user', JSON.stringify(currentUser));
+            updateUserUI();
+            closeAuthModal();
+            switchView('cabinet');
+            addOliverXp(2, {
+                tag: 'Профиль обновлён',
+                text: `Рад знакомству, ${name}! Теперь я буду обращаться к тебе по имени.`
+            });
+        });
+
+        function updateUserUI() {
+            const headerAuth = document.getElementById('headerAuthArea');
+            if (currentUser && currentUser.name) {
+                headerAuth.innerHTML = `<button type="button" onclick="openAuthModal()" class="font-mono-code text-[11px] bg-[#FAF8F3] border editorial-border px-3.5 py-2 rounded-full text-[#18231D] cursor-pointer">${escapeHtml(currentUser.name)}</button>`;
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function calculateDaysLeft(expiryDateStr) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const parts = expiryDateStr.split('-');
+            const exp = new Date(parts[0], parts[1] - 1, parts[2]);
+            exp.setHours(0, 0, 0, 0);
+            return Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+        }
+
+        function formatDisplayDate(dateStr) {
+            if (!dateStr) return '—';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}.${m}.${y}`;
+        }
+
+        function switchView(viewName) {
+            const pub = document.getElementById('view-public');
+            const cab = document.getElementById('view-cabinet');
+            const btnPub = document.getElementById('nav-public');
+            const btnCab = document.getElementById('nav-cabinet');
+
+            if (viewName === 'cabinet') {
+                pub.classList.add('hidden');
+                cab.classList.remove('hidden');
+                btnPub.className = 'nav-tab px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-medium uppercase tracking-wider text-[#5C665E] hover:text-[#18231D] transition cursor-pointer';
+                btnCab.className = 'nav-tab px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-medium uppercase tracking-wider bg-[#18231D] text-[#F3EFE6] transition cursor-pointer';
+                if (oliverStats.onboarded) updateOliverSmartComment();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                cab.classList.add('hidden');
+                pub.classList.remove('hidden');
+                btnCab.className = 'nav-tab px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-medium uppercase tracking-wider text-[#5C665E] hover:text-[#18231D] transition cursor-pointer';
+                btnPub.className = 'nav-tab px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-medium uppercase tracking-wider bg-[#18231D] text-[#F3EFE6] transition cursor-pointer';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function changeFilter(mode) {
+            filterMode = mode;
+            const btnAll = document.getElementById('flt-all');
+            const btnRisk = document.getElementById('flt-risk');
+            if (mode === 'all') {
+                btnAll.className = 'flt-btn bg-[#18231D] text-[#F3EFE6] text-xs font-medium px-4 py-2 rounded-full transition cursor-pointer';
+                btnRisk.className = 'flt-btn bg-[#FAF8F3] text-[#5C665E] border editorial-border text-xs font-medium px-4 py-2 rounded-full transition cursor-pointer';
+            } else {
+                btnRisk.className = 'flt-btn bg-[#18231D] text-[#F3EFE6] text-xs font-medium px-4 py-2 rounded-full transition cursor-pointer';
+                btnAll.className = 'flt-btn bg-[#FAF8F3] text-[#5C665E] border editorial-border text-xs font-medium px-4 py-2 rounded-full transition cursor-pointer';
+            }
+            renderPage();
+        }
+
+        const nonFoodBlocklist = [
+            'телефон', 'ноутбук', 'кроссовк', 'ботинк', 'шапк', 'куртк', 'стул', 'стол',
+            'зарядк', 'наушник', 'ключи', 'деньг', 'рубл', 'тенге', 'доллар', 'тетрад', 'ручк'
+        ];
+
+        function validateFoodProduct(rawName) {
+            const clean = rawName.trim();
+            const lower = clean.toLowerCase();
+
+            if (clean.length < 2) {
+                return { ok: false, reason: 'Название слишком короткое. Введите реальный продукт.' };
+            }
+
+            const onlyLetters = lower.replace(/[^а-яёa-z\s-]/gi, '');
+            if (onlyLetters.length < 2) {
+                return { ok: false, reason: 'Введите название продукта буквами без случайных символов.' };
+            }
+
+            const words = lower.split(/[\s-]+/).filter(Boolean);
+            const vowels = 'аеёиоуыэюяaeiou';
+            for (const w of words) {
+                const lettersOnly = w.replace(/[^а-яёa-z]/gi, '');
+                if (lettersOnly.length >= 4) {
+                    const vowelCount = [...lettersOnly].filter(ch => vowels.includes(ch)).length;
+                    if (vowelCount === 0) {
+                        return { ok: false, reason: `Оливер подсказывает: «${escapeHtml(clean)}» похоже на случайный набор букв. Укажите реальный продукт.` };
+                    }
+                }
+                if (/[бвгджзйклмнпрстфхцчшщ]{4,}/i.test(lettersOnly)) {
+                    return { ok: false, reason: `Оливер подсказывает: «${escapeHtml(clean)}» не похоже на реальное название еды.` };
+                }
+            }
+
+            for (const blocked of nonFoodBlocklist) {
+                if (lower === blocked || lower.includes(blocked)) {
+                    return { ok: false, reason: `Оливер подсказывает: «${escapeHtml(clean)}}» — это не пищевой продукт.` };
+                }
+            }
+
+            const formatted = clean.charAt(0).toUpperCase() + clean.slice(1);
+            return { ok: true, name: formatted };
+        }
+
+        function renderPage() {
+            const container = document.getElementById('cardsContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const visible = inventory.filter(item => {
+                const days = calculateDaysLeft(item.expiry_date);
+                if (filterMode === 'risk') return days <= 2;
+                return true;
+            });
+
+            if (visible.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-10 text-center font-mono-code text-xs text-[#5C665E]">В ЭТОЙ КАТЕГОРИИ ПУСТО</div>`;
+            } else {
+                visible.forEach((item, idx) => {
+                    const days = calculateDaysLeft(item.expiry_date);
+                    const isRisk = days <= 2;
+                    const tagStyle = isRisk ? 'text-[#C85A32] border-[#C85A32]/40 bg-[#C85A32]/5' : 'text-[#1B3B2B] border-[#1B3B2B]/30 bg-[#1B3B2B]/5';
+                    const statusLabel = days < 0 ? `Просрочено (${Math.abs(days)} дн.)` : (days === 0 ? 'Истекает сегодня' : `${days} дн.`);
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-[#FAF8F3] p-6 rounded-2xl border editorial-border flex flex-col justify-between gap-5';
+                    card.innerHTML = `
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono-code text-[10px] uppercase text-[#5C665E]">№ 0${idx + 1} — ${escapeHtml(item.zone)}</span>
+                                <span class="font-mono-code text-[11px] px-2.5 py-0.5 rounded-full border ${tagStyle}">${statusLabel}</span>
+                            </div>
+                            <h3 class="font-editorial text-2xl font-semibold text-[#18231D]">${escapeHtml(item.name)}</h3>
+                            <div class="flex flex-wrap gap-2 font-mono-code text-[11px] text-[#5C665E]">
+                                <span class="bg-[#F3EFE6] px-2.5 py-1 rounded-md border editorial-border">Кол-во: <strong>${item.quantity} ${escapeHtml(item.unit)}</strong></span>
+                                <span class="bg-[#F3EFE6] px-2.5 py-1 rounded-md border editorial-border">До: <strong>${formatDisplayDate(item.expiry_date)}</strong></span>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t editorial-border flex justify-between items-center">
+                            <span class="text-[11px] text-[#5C665E]">${isRisk ? 'Использовать в первую очередь' : 'Свежее'}</span>
+                            <button type="button" onclick="deleteProduct(${item.id})" class="font-mono-code text-[11px] text-[#18231D] hover:text-[#C85A32] cursor-pointer">Списать</button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            recipeOffset = 0;
+            loadDatabaseRecipes();
+        }
+
+        document.getElementById('addProductForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const errorBox = document.getElementById('formError');
+            errorBox.classList.add('hidden');
+
+            const rawName = document.getElementById('prodName').value;
+            const zone = document.getElementById('prodZone').value;
+            const quantity = parseFloat(document.getElementById('prodQty').value);
+            const unit = document.getElementById('prodUnit').value;
+            const expiry_date = document.getElementById('prodDate').value;
+
+            const check = validateFoodProduct(rawName);
+            if (!check.ok) {
+                errorBox.innerHTML = check.reason;
+                errorBox.classList.remove('hidden');
+                toggleOliverBubble(true);
+                showOliverMessage('Ошибка ввода', check.reason);
+                return;
+            }
+
+            if (!expiry_date || isNaN(quantity) || quantity <= 0) return;
+
+            inventory.push({
+                id: Date.now(),
+                name: check.name,
+                zone,
+                quantity,
+                unit,
+                expiry_date
+            });
+
+            document.getElementById('prodName').value = '';
+            document.getElementById('prodQty').value = '1';
+            document.getElementById('prodDate').value = getFutureDateString(3);
+
+            renderPage();
+            addOliverXp(2, {
+                tag: 'Запас пополнен',
+                text: `Отлично! «${check.name}» добавлен в зону «${zone}». Я обновил подборку из 520 рецептов под твой новый набор продуктов.`
+            });
+        });
+
+        function deleteProduct(id) {
+            const target = inventory.find(x => x.id === id);
+            inventory = inventory.filter(x => x.id !== id);
+            renderPage();
+            if (target) {
+                addOliverXp(1, {
+                    tag: 'Позиция списана',
+                    text: `«${target.name}» убран из списка. Не забудь пополнить запасы, если этот продукт нужен для следующих блюд.`
+                });
+            }
+        }
+
+        // --- ПОИСК ПО БАЗЕ ИЗ 520 РЕЦЕПТОВ ---
+        function shuffleDatabaseRecipes() {
+            recipeOffset += 3;
+            loadDatabaseRecipes();
+        }
+
+        async function loadDatabaseRecipes() {
+            const grid = document.getElementById('cabinetRecipesGrid');
+            const summaryEl = document.getElementById('comboSummary');
+            const catFilter = document.getElementById('recipeCategoryFilter').value;
+            if (!grid) return;
+
+            document.getElementById('dbCountBadge').textContent = `${RECIPES_DB.length} рецептов в базе`;
+
+            let pool = RECIPES_DB;
+            if (catFilter !== 'all') {
+                pool = pool.filter(r => r.r === catFilter);
+            }
+
+            if (!inventory || inventory.length === 0) {
+                summaryEl.textContent = 'Список продуктов пуст — показаны популярные блюда из ресторанной базы (520 рецептов).';
+                const sample = pool.slice(recipeOffset % Math.max(1, pool.length - 3), (recipeOffset % Math.max(1, pool.length - 3)) + 3);
+                await renderRecipeCards(sample, []);
+                return;
+            }
+
+            const sortedInv = [...inventory].sort((a, b) => calculateDaysLeft(a.expiry_date) - calculateDaysLeft(b.expiry_date));
+
+            const scored = pool.map(recipe => {
+                let score = 0;
+                const matchedNames = [];
+                for (let idx = 0; idx < sortedInv.length; idx++) {
+                    const uName = sortedInv[idx].name.toLowerCase();
+                    const hit = recipe.i.some(ing => uName.includes(ing) || ing.includes(uName));
+                    if (hit) {
+                        score += (idx === 0 ? 3 : 2);
+                        matchedNames.push(sortedInv[idx].name);
+                    }
+                }
+                return { recipe, score, matchedNames };
+            });
+
+            const matchedRecipes = scored.filter(s => s.score > 0).sort((a, b) => b.score - a.score);
+
+            if (matchedRecipes.length === 0) {
+                summaryEl.textContent = `В базе из 520 рецептов нет прямых совпадений для «${sortedInv.map(x => x.name).join(', ')}». Показаны рекомендации шефа:`;
+                const fallback = pool.slice(recipeOffset % Math.max(1, pool.length - 3), (recipeOffset % Math.max(1, pool.length - 3)) + 3);
+                await renderRecipeCards(fallback, []);
+                return;
+            }
+
+            const startIdx = recipeOffset % Math.max(1, matchedRecipes.length);
+            const selected = matchedRecipes.slice(startIdx, startIdx + 3);
+            if (selected.length < 3 && matchedRecipes.length >= 3) {
+                selected.push(...matchedRecipes.slice(0, 3 - selected.length));
+            }
+
+            summaryEl.textContent = `Найдено ${matchedRecipes.length} подходящих блюд из 520 рецептов для: ${sortedInv.map(x => x.name).join(' + ')}`;
+            await renderRecipeCards(selected.map(s => s.recipe), selected.map(s => s.matchedNames));
+        }
+
+        const thumbCache = {};
+
+        async function getCategoryThumb(enKey, indexSeed) {
+            if (!thumbCache[enKey]) {
+                try {
+                    const res = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(enKey)}`);
+                    const data = await res.json();
+                    if (data.meals && data.meals.length > 0) {
+                        thumbCache[enKey] = data.meals.map(m => ({ thumb: m.strMealThumb, id: m.idMeal }));
+                    }
+                } catch (e) {
+                    thumbCache[enKey] = [];
+                }
+            }
+            const list = thumbCache[enKey] || [];
+            if (list.length > 0) {
+                return list[indexSeed % list.length];
+            }
+            return {
+                thumb: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=700&q=85',
+                id: null
+            };
+        }
+
+        async function renderRecipeCards(recipes, matchedLists) {
+            const grid = document.getElementById('cabinetRecipesGrid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < recipes.length; i++) {
+                const r = recipes[i];
+                const matched = matchedLists[i] && matchedLists[i].length > 0
+                    ? `Ваши продукты: ${matchedLists[i].join(' + ')}`
+                    : `Рецепт #${r.id} из каталога`;
+
+                const photoData = await getCategoryThumb(r.e, r.id + i);
+
+                const el = document.createElement('a');
+                el.className = 'group bg-[#FAF8F3] rounded-2xl border editorial-border overflow-hidden hover:border-[#18231D]/50 transition flex flex-col justify-between';
+                el.innerHTML = `
+                    <div>
+                        <div class="h-48 bg-[#E6E0D4] border-b editorial-border overflow-hidden relative">
+                            <img src="${photoData.thumb}" alt="${escapeHtml(r.t)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                            <span class="absolute top-3 left-3 bg-[#FAF8F3]/95 border editorial-border font-mono-code text-[10px] uppercase px-2.5 py-1 rounded-full text-[#18231D]">
+                                ${escapeHtml(r.r)}
+                            </span>
+                        </div>
+                        <div class="p-5 space-y-2.5">
+                            <div class="flex items-center justify-between font-mono-code text-[10px] text-[#C85A32] uppercase">
+                                <span>${escapeHtml(matched)}</span>
+                                <span>${escapeHtml(r.m)}</span>
+                            </div>
+                            <h4 class="font-editorial text-xl font-semibold text-[#18231D] leading-snug">${escapeHtml(r.t)}</h4>
+                            <p class="text-xs text-[#5C665E]">Ингредиенты: ${escapeHtml(r.i.join(', '))}</p>
+                        </div>
+                    </div>
+                `;
+                if (photoData.id) {
+                    el.href = `https://www.themealdb.com/meal/${photoData.id}`;
+                    el.target = '_blank';
+                    el.rel = 'noopener noreferrer';
+                }
+                grid.appendChild(el);
+            }
+        }
+
+        // --- ИНИЦИАЛИЗАЦИЯ ---
+        updateUserUI();
+        document.getElementById('prodDate').value = getFutureDateString(3);
+        renderOliverAvatar();
+        renderPage();
+
+        if (!oliverStats.onboarded) {
+            startOnboarding();
+        } else {
+            updateOliverSmartComment();
+        }
+    </script>
+</body>
+</html>
