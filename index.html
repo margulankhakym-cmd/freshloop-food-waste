@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freshloop — Интерактивный шеф Оливер, инвентарь и рецепты</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-paper: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --ink-main: #18181B;
+      --ink-muted: #52525B;
+      --accent-sage: #2D5A27;
+      --accent-warm: #D97706;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink-main);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .editorial-card {
+      background: var(--bg-card);
+      border: 1px solid #E4E4E7;
+      box-shadow: 0 8px 24px -12px rgba(24, 24, 27, 0.08);
+    }
+
+    /* 3D-стилистика маскота Оливера и анимации */
+    .oliver-stage {
+      perspective: 900px;
+    }
+
+    .oliver-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .oliver-3d.is-idle {
+      animation: oliverFloat 3.4s ease-in-out infinite;
+    }
+
+    .oliver-3d.is-talking {
+      animation: oliverTalkBounce 0.45s ease-in-out infinite;
+    }
+
+    .oliver-3d.is-celebrating {
+      animation: oliverCelebrate 0.9s ease-in-out 2;
+    }
+
+    @keyframes oliverFloat {
+      0%, 100% {
+        transform: translateY(0px) rotateX(4deg) rotateY(-4deg);
+      }
+      50% {
+        transform: translateY(-8px) rotateX(6deg) rotateY(5deg);
+      }
+    }
+
+    @keyframes oliverTalkBounce {
+      0%, 100% {
+        transform: translateY(0px) scale(1) rotateZ(0deg);
+      }
+      50% {
+        transform: translateY(-5px) scale(1.03) rotateZ(-1.5deg);
+      }
+    }
+
+    @keyframes oliverCelebrate {
+      0% { transform: translateY(0) rotateY(0deg) scale(1); }
+      40% { transform: translateY(-14px) rotateY(180deg) scale(1.08); }
+      75% { transform: translateY(-6px) rotateY(340deg) scale(1.03); }
+      100% { transform: translateY(0) rotateY(360deg) scale(1); }
+    }
+
+    .oliver-shadow {
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .oliver-3d.is-idle + .oliver-shadow {
+      animation: shadowPulse 3.4s ease-in-out infinite;
+    }
+
+    @keyframes shadowPulse {
+      0%, 100% { transform: scale(1); opacity: 0.22; }
+      50% { transform: scale(0.84); opacity: 0.14; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-100 selection:text-emerald-950">
+
+  <!-- Верхняя редакционная навигация -->
+  <header class="sticky top-0 z-30 border-b border-zinc-200/80 bg-[#FAF8F5]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-900 text-lg font-bold text-amber-50 shadow-sm">
+          F
+        </div>
+        <div>
+          <span class="text-lg font-bold tracking-tight text-zinc-900">Freshloop</span>
+          <p class="text-xs text-zinc-500">Умный инвентарь, рецепты и шеф Оливер</p>
+        </div>
+      </div>
+
+      <!-- Переключатель режимов: Публичная витрина и Кабинет шефа -->
+      <nav class="flex items-center rounded-xl border border-zinc-200 bg-white p-1 text-sm font-medium">
+        <button id="tab-public" type="button" onclick="switchView('public')"
+          class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-white transition">
+          Публичная страница
+        </button>
+        <button id="tab-chef" type="button" onclick="switchView('chef')"
+          class="flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-zinc-700 transition hover:bg-zinc-100">
+          <span>Кабинет шефа</span>
+          <span id="chef-lock-badge" class="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">
+            PIN
+          </span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+
+    <!-- ПУБЛИЧНАЯ СТРАНИЦА -->
+    <section id="view-public" class="space-y-8">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+
+        <!-- Блок 3D-маскота Оливера + пошаговое обучение -->
+        <div class="editorial-card rounded-3xl p-6 lg:col-span-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 border border-emerald-200/70">
+                <span class="h-2 w-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                3D Шеф Оливер
+              </span>
+              <button type="button" onclick="oliverCelebrate()"
+                class="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-50 transition">
+                Поприветствовать
+              </button>
+            </div>
+
+            <!-- Интерактивная 3D-сцена Оливера -->
+            <div class="oliver-stage my-6 flex flex-col items-center justify-center">
+              <div id="oliver-3d" class="oliver-3d is-idle relative cursor-pointer" onclick="oliverCycleTip()" title="Нажми, чтобы Оливер подсказал следующий шаг">
+                <svg width="210" height="220" viewBox="0 0 210 220" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-xl">
+                  <defs>
+                    <linearGradient id="chefHatGrad" x1="45" y1="10" x2="165" y2="85" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#FFFFFF"/>
+                      <stop offset="100%" stop-color="#E4E4E7"/>
+                    </linearGradient>
+                    <linearGradient id="faceGrad" x1="55" y1="65" x2="155" y2="145" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#FDE68A"/>
+                      <stop offset="65%" stop-color="#F59E0B"/>
+                      <stop offset="100%" stop-color="#B45309"/>
+                    </linearGradient>
+                    <linearGradient id="tunicGrad" x1="45" y1="140" x2="165" y2="210" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#2D5A27"/>
+                      <stop offset="100%" stop-color="#143311"/>
+                    </linearGradient>
+                    <linearGradient id="scarfGrad" x1="65" y1="138" x2="145" y2="158" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#EA580C"/>
+                      <stop offset="100%" stop-color="#9A3412"/>
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Колпак шефа (3D объём) -->
+                  <path d="M62 72C46 68 40 46 54 32C62 24 74 26 81 33C86 18 105 12 120 20C132 13 152 18 158 33C171 38 172 60 156 71L150 86H68L62 72Z" fill="url(#chefHatGrad)" stroke="#D4D4D8" stroke-width="2"/>
+                  <rect x="67" y="76" width="76" height="14" rx="5" fill="#F4F4F5" stroke="#D4D4D8" stroke-width="1.5"/>
+
+                  <!-- Туловище и фартук шефа -->
+                  <path d="M52 152C52 142 64 136 82 136H128C146 136 158 142 158 152L166 212H44L52 152Z" fill="url(#tunicGrad)"/>
+                  <path d="M84 146H126L132 212H78L84 146Z" fill="#FAF8F5" fill-opacity="0.92"/>
+                  <!-- Шейный платок -->
+                  <path d="M76 136L105 154L134 136L124 146L105 160L86 146L76 136Z" fill="url(#scarfGrad)"/>
+
+                  <!-- Голова Оливера -->
+                  <ellipse cx="105" cy="108" rx="44" ry="38" fill="url(#faceGrad)"/>
+                  <!-- Блик на щеке -->
+                  <ellipse cx="86" cy="90" rx="14" ry="8" transform="rotate(-18 86 90)" fill="#FEF3C7" fill-opacity="0.55"/>
+
+                  <!-- Глаза -->
+                  <g id="oliver-eyes">
+                    <ellipse cx="88" cy="105" rx="7" ry="8" fill="#18181B"/>
+                    <circle cx="86" cy="102" r="2.5" fill="#FFFFFF"/>
+                    <ellipse cx="122" cy="105" rx="7" ry="8" fill="#18181B"/>
+                    <circle cx="120" cy="102" r="2.5" fill="#FFFFFF"/>
+                  </g>
+
+                  <!-- Брови -->
+                  <path id="oliver-brow-l" d="M79 94C84 90 92 90 96 94" stroke="#78350F" stroke-width="3" stroke-linecap="round"/>
+                  <path id="oliver-brow-r" d="M114 94C118 90 126 90 131 94" stroke="#78350F" stroke-width="3" stroke-linecap="round"/>
+
+                  <!-- Усы шефа -->
+                  <path d="M86 121C93 116 101 117 105 121C109 117 117 116 124 121C119 125 111 125 105 122C99 125 91 125 86 121Z" fill="#78350F"/>
+
+                  <!-- Рот (анимируется при речи) -->
+                  <path id="oliver-mouth" d="M95 127C100 133 110 133 115 127" stroke="#451A03" stroke-width="3" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <div class="oliver-shadow -mt-2 h-4 w-36 rounded-full bg-zinc-900"></div>
+            </div>
+
+            <!-- Реплика Оливера -->
+            <div class="rounded-2xl border border-emerald-900/10 bg-emerald-50/70 p-4">
+              <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Оливер говорит</div>
+              <p id="oliver-speech" class="mt-1.5 text-sm leading-relaxed text-zinc-800">
+                Привет! Я Оливер. Отметь продукты в инвентаре справа, и я подберу рецепты, которые можно приготовить прямо сейчас.
+              </p>
+            </div>
+          </div>
+
+          <!-- Пошаговое обучение с Оливером -->
+          <div class="mt-6 border-t border-zinc-100 pt-5">
+            <div class="flex items-center justify-between text-xs font-semibold text-zinc-500">
+              <span>ПОШАГОВОЕ ОБУЧЕНИЕ</span>
+              <span id="tutorial-step-counter">Шаг 1 / 4</span>
+            </div>
+            <div id="tutorial-step-title" class="mt-1.5 text-sm font-bold text-zinc-900">
+              1. Проверьте, что есть на кухне
+            </div>
+            <p id="tutorial-step-desc" class="mt-1 text-xs leading-relaxed text-zinc-600">
+              Выберите ингредиенты из списка инвентаря — система автоматически пересчитает подходящие блюда.
+            </p>
+            <div class="mt-3 flex items-center justify-between gap-2">
+              <button type="button" onclick="prevTutorialStep()"
+                class="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition">
+                Назад
+              </button>
+              <div class="flex gap-1" id="tutorial-dots"></div>
+              <button type="button" onclick="nextTutorialStep()"
+                class="rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-900 transition">
+                Далее
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правая колонка: Инвентарь и автоподбор рецептов -->
+        <div class="space-y-8 lg:col-span-7">
+
+          <!-- Инвентарь -->
+          <div class="editorial-card rounded-3xl p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-bold text-zinc-900">Инвентарь ингредиентов</h2>
+                <p class="text-sm text-zinc-500">Отметьте доступные продукты для автоматического подбора рецептов</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="selectAllInventory()"
+                  class="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition">
+                  Выбрать все
+                </button>
+                <button type="button" onclick="clearInventorySelection()"
+                  class="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition">
+                  Сбросить
+                </button>
+              </div>
+            </div>
+
+            <div id="public-inventory-list" class="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
+          </div>
+
+          <!-- Рецепты из Supabase + автоподбор -->
+          <div class="editorial-card rounded-3xl p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-bold text-zinc-900">Подходящие рецепты</h2>
+                <p id="recipes-source-label" class="text-xs text-zinc-500">
+                  Сортировка по совпадению с вашим инвентарём
+                </p>
+              </div>
+              <span id="matched-count-badge" class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
+                0 совпадений
+              </span>
+            </div>
+
+            <div id="recipes-container" class="mt-5 space-y-4"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ЗАЩИЩЁННЫЙ ЛИЧНЫЙ КАБИНЕТ ШЕФА -->
+    <section id="view-chef" class="hidden space-y-8">
+
+      <!-- Экран PIN-доступа -->
+      <div id="chef-auth-gate" class="editorial-card mx-auto max-w-md rounded-3xl p-8 text-center">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-900 text-amber-50 font-bold">
+          Ш
+        </div>
+        <h2 class="mt-4 text-xl font-bold text-zinc-900">Личный кабинет шефа</h2>
+        <p class="mt-1.5 text-sm text-zinc-500">
+          Введите PIN-код шефа для управления инвентарём и рецептами в Supabase (по умолчанию: <code class="rounded bg-zinc-100 px-1.5 py-0.5 text-zinc-800">2026</code>).
+        </p>
+
+        <form onsubmit="handleChefPinLogin(event)" class="mt-6 space-y-4">
+          <input id="chef-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="Введите PIN"
+            class="w-full rounded-xl border border-zinc-300 px-4 py-2.5 text-center text-base tracking-widest focus:border-emerald-700 focus:outline-none" required />
+          <p id="chef-pin-error" class="hidden text-xs font-medium text-red-600">Неверный PIN-код. Попробуйте снова.</p>
+          <button type="submit"
+            class="w-full rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-950 transition">
+            Войти в кабинет
+          </button>
+        </form>
+      </div>
+
+      <!-- Содержимое кабинета после входа -->
+      <div id="chef-dashboard" class="hidden space-y-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-900/15 bg-emerald-50/60 px-5 py-4">
+          <div>
+            <h2 class="text-lg font-bold text-zinc-900">Кабинет шефа Freshloop</h2>
+            <p class="text-xs text-zinc-600">Добавление ингредиентов с валидацией и сохранение рецептов в Supabase</p>
+          </div>
+          <button type="button" onclick="lockChefCabinet()"
+            class="rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 transition">
+            Выйти из кабинета
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+
+          <!-- Форма добавления ингредиента с поддержкой единиц измерения и валидацией -->
+          <div class="editorial-card rounded-3xl p-6 lg:col-span-5">
+            <h3 class="text-lg font-bold text-zinc-900">Добавить ингредиент</h3>
+            <p class="mt-1 text-xs text-zinc-500">Поддержка единиц измерения и проверка корректности ввода</p>
+
+            <form id="ingredient-form" onsubmit="handleAddIngredient(event)" class="mt-5 space-y-4" novalidate>
+              <div>
+                <label for="ing-name" class="block text-xs font-semibold text-zinc-700">Название продукта *</label>
+                <input id="ing-name" type="text" placeholder="Например: Авокадо"
+                  class="mt-1 w-full rounded-xl border border-zinc-300 px-3.5 py-2 text-sm focus:border-emerald-700 focus:outline-none" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="ing-qty" class="block text-xs font-semibold text-zinc-700">Количество *</label>
+                  <input id="ing-qty" type="number" step="0.1" min="0.1" placeholder="250"
+                    class="mt-1 w-full rounded-xl border border-zinc-300 px-3.5 py-2 text-sm focus:border-emerald-700 focus:outline-none" />
+                </div>
+
+                <div>
+                  <label for="ing-unit" class="block text-xs font-semibold text-zinc-700">Единица измерения *</label>
+                  <select id="ing-unit"
+                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-emerald-700 focus:outline-none">
+                    <option value="г">г (граммы)</option>
+                    <option value="кг">кг (килограммы)</option>
+                    <option value="мл">мл (миллилитры)</option>
+                    <option value="л">л (литры)</option>
+                    <option value="шт">шт (штуки)</option>
+                    <option value="ст.л.">ст.л. (столовые ложки)</option>
+                    <option value="ч.л.">ч.л. (чайные ложки)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="ing-category" class="block text-xs font-semibold text-zinc-700">Категория</label>
+                <select id="ing-category"
+                  class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-emerald-700 focus:outline-none">
+                  <option value="Овощи и зелень">Овощи и зелень</option>
+                  <option value="Молочные и яйца">Молочные и яйца</option>
+                  <option value="Крупы и мука">Крупы и мука</option>
+                  <option value="Масла и соусы">Масла и соусы</option>
+                  <option value="Белки и мясо">Белки и мясо</option>
+                </select>
+              </div>
+
+              <div id="ing-validation-msg" class="hidden rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"></div>
+
+              <button type="submit"
+                class="w-full rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 transition">
+                Добавить в инвентарь
+              </button>
+            </form>
+          </div>
+
+          <!-- Настройка Supabase и публикация рецепта -->
+          <div class="editorial-card rounded-3xl p-6 lg:col-span-7 space-y-6">
+            <div>
+              <h3 class="text-lg font-bold text-zinc-900">Интеграция Supabase для рецептов</h3>
+              <p class="mt-1 text-xs text-zinc-500">
+                Подключите URL и Anon Key вашего проекта Supabase (таблица <code class="rounded bg-zinc-100 px-1">recipes</code> с полями <code class="rounded bg-zinc-100 px-1">title</code>, <code class="rounded bg-zinc-100 px-1">ingredients</code>, <code class="rounded bg-zinc-100 px-1">instructions</code>).
+              </p>
+
+              <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <input id="sb-url" type="url" placeholder="https://xxxx.supabase.co"
+                  class="rounded-xl border border-zinc-300 px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none" />
+                <input id="sb-key" type="password" placeholder="Supabase anon public key"
+                  class="rounded-xl border border-zinc-300 px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none" />
+              </div>
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <button type="button" onclick="saveSupabaseConfig()"
+                  class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 transition">
+                  Сохранить и загрузить из Supabase
+                </button>
+                <span id="sb-status" class="text-xs text-zinc-500">Используются локальные/демо-рецепты</span>
+              </div>
+            </div>
+
+            <hr class="border-zinc-100" />
+
+            <!-- Форма нового рецепта -->
+            <form id="recipe-form" onsubmit="handleCreateRecipe(event)" class="space-y-3">
+              <h4 class="text-sm font-bold text-zinc-900">Новый рецепт</h4>
+              <input id="rec-title" type="text" placeholder="Название блюда (например: Тост с авокадо и яйцом)"
+                class="w-full rounded-xl border border-zinc-300 px-3.5 py-2 text-sm focus:border-emerald-700 focus:outline-none" required />
+              <input id="rec-ingredients" type="text" placeholder="Ингредиенты через запятую (например: авокадо, яйцо, хлеб)"
+                class="w-full rounded-xl border border-zinc-300 px-3.5 py-2 text-sm focus:border-emerald-700 focus:outline-none" required />
+              <textarea id="rec-instructions" rows="2" placeholder="Краткая инструкция приготовления..."
+                class="w-full rounded-xl border border-zinc-300 px-3.5 py-2 text-sm focus:border-emerald-700 focus:outline-none"></textarea>
+              <button type="submit"
+                class="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 transition">
+                Сохранить рецепт
+              </button>
+            </form>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Конфигурация и состояние приложения Freshloop
+    const CHEF_PIN = "2026";
+    let isChefUnlocked = false;
+    let supabaseClient = null;
+    let talkTimeout = null;
+
+    const ALLOWED_UNITS = ["г", "кг", "мл", "л", "шт", "ст.л.", "ч.л."];
+
+    let inventoryItems = [
+      { id: "ing-1", name: "Яйцо", quantity: 4, unit: "шт", category: "Молочные и яйца", checked: true },
+      { id: "ing-2", name: "Помидор", quantity: 250, unit: "г", category: "Овощи и зелень", checked: true },
+      { id: "ing-3", name: "Оливковое масло", quantity: 2, unit: "ст.л.", category: "Масла и соусы", checked: true },
+      { id: "ing-4", name: "Овсяные хлопья", quantity: 150, unit: "г", category: "Крупы и мука", checked: false },
+      { id: "ing-5", name: "Молоко", quantity: 250, unit: "мл", category: "Молочные и яйца", checked: false },
+      { id: "ing-6", name: "Куриное филе", quantity: 300, unit: "г", category: "Белки и мясо", checked: false }
+    ];
+
+    let recipesData = [
+      {
+        id: "rec-1",
+        title: "Скрембл с томатами и оливковым маслом",
+        ingredients: ["яйцо", "помидор", "оливковое масло"],
+        instructions: "Нарежьте томаты, обжарьте на оливковом масле 2 минуты, добавьте взбитые яйца и готовьте на слабом огне до нежной текстуры."
+      },
+      {
+        id: "rec-2",
+        title: "Овсяная каша на молоке",
+        ingredients: ["овсяные хлопья", "молоко"],
+        instructions: "Доведите молоко до кипения, всыпьте овсяные хлопья и варите 4–5 минут, помешивая."
+      },
+      {
+        id: "rec-3",
+        title: "Пряное куриное филе с томатами",
+        ingredients: ["куриное филе", "помидор", "оливковое масло"],
+        instructions: "Обжарьте кусочки куриного филе на оливковом масле до румяности, добавьте томаты и тушите 8 минут."
+      }
+    ];
+
+    const tutorialSteps = [
+      {
+        title: "1. Проверьте, что есть на кухне",
+        desc: "Выберите ингредиенты из списка инвентаря — система автоматически пересчитает подходящие блюда.",
+        speech: "Начнём с инвентаря! Отметь продукты, которые уже лежат на твоей кухне."
+      },
+      {
+        title: "2. Оцените процент совпадения рецептов",
+        desc: "Карточки показывают, сколько ингредиентов из рецепта уже доступно в вашем инвентаре.",
+        speech: "Я сравниваю отмеченные продукты с базой рецептов и вывожу самые подходящие варианты наверх."
+      },
+      {
+        title: "3. Добавляйте продукты в кабинете шефа",
+        desc: "Переключитесь в «Кабинет шефа» (PIN: 2026), укажите количество и единицу измерения с проверкой данных.",
+        speech: "В кабинете шефа можно удобно добавлять продукты в граммах, миллилитрах или штуках — я прослежу, чтобы данные были корректными."
+      },
+      {
+        title: "4. Синхронизируйте рецепты с Supabase",
+        desc: "Подключите свой проект Supabase, чтобы сохранять и загружать рецепты из облачной базы данных.",
+        speech: "Подключи Supabase в кабинете шефа, чтобы рецепты сохранялись в облаке и не терялись."
+      }
+    ];
+
+    let currentStepIndex = 0;
+
+    // Управление анимациями и репликами 3D-маскота Оливера
+    function setOliverExpression(mode) {
+      const oliverEl = document.getElementById("oliver-3d");
+      const mouthEl = document.getElementById("oliver-mouth");
+      if (!oliverEl || !mouthEl) return;
+
+      oliverEl.classList.remove("is-idle", "is-talking", "is-celebrating");
+
+      if (mode === "talking") {
+        oliverEl.classList.add("is-talking");
+        mouthEl.setAttribute("d", "M97 126C101 135 109 135 113 126C109 129 101 129 97 126Z");
+        mouthEl.setAttribute("fill", "#991B1B");
+      } else if (mode === "celebrating") {
+        oliverEl.classList.add("is-celebrating");
+        mouthEl.setAttribute("d", "M94 126C100 136 110 136 116 126");
+        mouthEl.setAttribute("fill", "none");
+      } else {
+        oliverEl.classList.add("is-idle");
+        mouthEl.setAttribute("d", "M95 127C100 133 110 133 115 127");
+        mouthEl.setAttribute("fill", "none");
+      }
+    }
+
+    function speakWithOliver(message, durationMs = 2400) {
+      const speechEl = document.getElementById("oliver-speech");
+      if (speechEl && message) {
+        speechEl.textContent = message;
+      }
+      setOliverExpression("talking");
+      clearTimeout(talkTimeout);
+      talkTimeout = setTimeout(() => {
+        setOliverExpression("idle");
+      }, durationMs);
+    }
+
+    function oliverCelebrate() {
+      setOliverExpression("celebrating");
+      speakWithOliver("Готов помочь с рецептами! Попробуй отметить ингредиенты или перейти к следующему шагу обучения.", 2600);
+      setTimeout(() => setOliverExpression("idle"), 1850);
+    }
+
+    function oliverCycleTip() {
+      nextTutorialStep();
+    }
+
+    // Пошаговое обучение
+    function renderTutorial() {
+      const step = tutorialSteps[currentStepIndex];
+      document.getElementById("tutorial-step-counter").textContent = `Шаг ${currentStepIndex + 1} / ${tutorialSteps.length}`;
+      document.getElementById("tutorial-step-title").textContent = step.title;
+      document.getElementById("tutorial-step-desc").textContent = step.desc;
+
+      const dotsContainer = document.getElementById("tutorial-dots");
+      dotsContainer.innerHTML = tutorialSteps.map((_, idx) =>
+        `<span class="h-1.5 rounded-full transition-all ${idx === currentStepIndex ? "w-5 bg-emerald-800" : "w-1.5 bg-zinc-300"}"></span>`
+      ).join("");
+    }
+
+    function nextTutorialStep() {
+      currentStepIndex = (currentStepIndex + 1) % tutorialSteps.length;
+      renderTutorial();
+      speakWithOliver(tutorialSteps[currentStepIndex].speech, 2800);
+    }
+
+    function prevTutorialStep() {
+      currentStepIndex = (currentStepIndex - 1 + tutorialSteps.length) % tutorialSteps.length;
+      renderTutorial();
+      speakWithOliver(tutorialSteps[currentStepIndex].speech, 2800);
+    }
+
+    // Переключение между публичной страницей и кабинетом шефа
+    function switchView(viewName) {
+      const publicSection = document.getElementById("view-public");
+      const chefSection = document.getElementById("view-chef");
+      const tabPublic = document.getElementById("tab-public");
+      const tabChef = document.getElementById("tab-chef");
+
+      if (viewName === "public") {
+        publicSection.classList.remove("hidden");
+        chefSection.classList.add("hidden");
+        tabPublic.className = "rounded-lg bg-zinc-900 px-3.5 py-1.5 text-white transition";
+        tabChef.className = "flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-zinc-700 transition hover:bg-zinc-100";
+        renderInventory();
+        renderMatchedRecipes();
+      } else {
+        publicSection.classList.add("hidden");
+        chefSection.classList.remove("hidden");
+        tabChef.className = "flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-1.5 text-white transition";
+        tabPublic.className = "rounded-lg px-3.5 py-1.5 text-zinc-700 transition hover:bg-zinc-100";
+        syncChefGateUI();
+      }
+    }
+
+    function syncChefGateUI() {
+      const gate = document.getElementById("chef-auth-gate");
+      const dashboard = document.getElementById("chef-dashboard");
+      const badge = document.getElementById("chef-lock-badge");
+
+      if (isChefUnlocked) {
+        gate.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+        badge.textContent = "ОТКРЫТО";
+        badge.className = "rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800";
+      } else {
+        gate.classList.remove("hidden");
+        dashboard.classList.add("hidden");
+        badge.textContent = "PIN";
+        badge.className = "rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800";
+      }
+    }
+
+    function handleChefPinLogin(event) {
+      event.preventDefault();
+      const input = document.getElementById("chef-pin-input");
+      const err = document.getElementById("chef-pin-error");
+      if (input.value.trim() === CHEF_PIN) {
+        isChefUnlocked = true;
+        err.classList.add("hidden");
+        input.value = "";
+        syncChefGateUI();
+        speakWithOliver("Добро пожаловать в кабинет шефа! Можно добавлять ингредиенты и обновлять рецепты.", 2600);
+      } else {
+        err.classList.remove("hidden");
+      }
+    }
+
+    function lockChefCabinet() {
+      isChefUnlocked = false;
+      syncChefGateUI();
+    }
+
+    // Инвентарь и автоподбор рецептов
+    function renderInventory() {
+      const container = document.getElementById("public-inventory-list");
+      container.innerHTML = inventoryItems.map(item => `
+        <label class="flex cursor-pointer items-center justify-between rounded-2xl border ${item.checked ? "border-emerald-700/40 bg-emerald-50/50" : "border-zinc-200 bg-white"} p-3.5 transition hover:border-zinc-300">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleInventoryItem('${item.id}')"
+              class="h-4 w-4 rounded border-zinc-300 text-emerald-800 focus:ring-emerald-700" />
+            <div>
+              <div class="text-sm font-semibold text-zinc-900">${escapeHtml(item.name)}</div>
+              <div class="text-xs text-zinc-500">${escapeHtml(item.category)}</div>
+            </div>
+          </div>
+          <span class="rounded-lg bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-700">
+            ${item.quantity} ${escapeHtml(item.unit)}
+          </span>
+        </label>
+      `).join("");
+    }
+
+    function toggleInventoryItem(id) {
+      const item = inventoryItems.find(i => i.id === id);
+      if (!item) return;
+      item.checked = !item.checked;
+      renderInventory();
+      renderMatchedRecipes();
+    }
+
+    function selectAllInventory() {
+      inventoryItems.forEach(i => i.checked = true);
+      renderInventory();
+      renderMatchedRecipes();
+      speakWithOliver("Отметил все ингредиенты! Смотрим, какие блюда доступны.", 2200);
+    }
+
+    function clearInventorySelection() {
+      inventoryItems.forEach(i => i.checked = false);
+      renderInventory();
+      renderMatchedRecipes();
+    }
+
+    function getActiveIngredientNames() {
+      return inventoryItems
+        .filter(i => i.checked)
+        .map(i => i.name.trim().toLowerCase());
+    }
+
+    function renderMatchedRecipes() {
+      const activeNames = getActiveIngredientNames();
+      const container = document.getElementById("recipes-container");
+      const badge = document.getElementById("matched-count-badge");
+
+      const ranked = recipesData.map(recipe => {
+        const reqList = Array.isArray(recipe.ingredients)
+          ? recipe.ingredients.map(x => String(x).trim().toLowerCase()).filter(Boolean)
+          : [];
+        const matched = reqList.filter(req =>
+          activeNames.some(inv => inv.includes(req) || req.includes(inv))
+        );
+        const missing = reqList.filter(req => !matched.includes(req));
+        const ratio = reqList.length > 0 ? matched.length / reqList.length : 0;
+
+        return {
+          ...recipe,
+          reqList,
+          matched,
+          missing,
+          ratio
+        };
+      }).sort((a, b) => b.ratio - a.ratio || b.matched.length - a.matched.length);
+
+      const readyCount = ranked.filter(r => r.reqList.length > 0 && r.missing.length === 0).length;
+      badge.textContent = `Готово к приготовлению: ${readyCount} из ${ranked.length}`;
+
+      container.innerHTML = ranked.map(item => {
+        const pct = Math.round(item.ratio * 100);
+        const isReady = item.reqList.length > 0 && item.missing.length === 0;
+
+        return `
+          <article class="rounded-2xl border ${isReady ? "border-emerald-700/40 bg-emerald-50/30" : "border-zinc-200 bg-white"} p-4 transition">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <h3 class="text-base font-bold text-zinc-900">${escapeHtml(item.title)}</h3>
+              <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold ${isReady ? "bg-emerald-800 text-white" : "bg-zinc-100 text-zinc-700"}">
+                ${pct}% совпадение
+              </span>
+            </div>
+
+            <p class="mt-1.5 text-xs leading-relaxed text-zinc-600">${escapeHtml(item.instructions || "Описание шагов скоро появится.")}</p>
+
+            <div class="mt-3 flex flex-wrap gap-1.5 text-xs">
+              ${item.matched.map(m => `<span class="rounded-md bg-emerald-100 px-2 py-0.5 font-medium text-emerald-900">✓ ${escapeHtml(m)}</span>`).join("")}
+              ${item.missing.map(m => `<span class="rounded-md bg-amber-50 border border-amber-200 px-2 py-0.5 text-amber-800">Не хватает: ${escapeHtml(m)}</span>`).join("")}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Валидация и добавление ингредиента с единицами измерения
+    function showIngredientError(msg) {
+      const box = document.getElementById("ing-validation-msg");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      speakWithOliver("Обрати внимание на подсказку в форме ингредиента — давай поправим ввод.", 2400);
+    }
+
+    function clearIngredientError() {
+      const box = document.getElementById("ing-validation-msg");
+      box.textContent = "";
+      box.classList.add("hidden");
+    }
+
+    function handleAddIngredient(event) {
+      event.preventDefault();
+      clearIngredientError();
+
+      const nameRaw = document.getElementById("ing-name").value.trim();
+      const qtyVal = parseFloat(document.getElementById("ing-qty").value);
+      const unitVal = document.getElementById("ing-unit").value;
+      const categoryVal = document.getElementById("ing-category").value;
+
+      if (!nameRaw || nameRaw.length < 2) {
+        return showIngredientError("Введите название продукта (минимум 2 символа).");
+      }
+      if (Number.isNaN(qtyVal) || qtyVal <= 0) {
+        return showIngredientError("Укажите корректное количество больше нуля.");
+      }
+      if (!ALLOWED_UNITS.includes(unitVal)) {
+        return showIngredientError("Выберите допустимую единицу измерения.");
+      }
+
+      const existing = inventoryItems.find(
+        i => i.name.toLowerCase() === nameRaw.toLowerCase() && i.unit === unitVal
+      );
+
+      if (existing) {
+        existing.quantity = Number((existing.quantity + qtyVal).toFixed(2));
+        existing.checked = true;
+      } else {
+        inventoryItems.push({
+          id: "ing-" + Date.now(),
+          name: nameRaw,
+          quantity: Number(qtyVal.toFixed(2)),
+          unit: unitVal,
+          category: categoryVal,
+          checked: true
+        });
+      }
+
+      document.getElementById("ingredient-form").reset();
+      renderInventory();
+      renderMatchedRecipes();
+      speakWithOliver(`Добавил «${nameRaw}» (${qtyVal} ${unitVal}) в инвентарь!`, 2500);
+    }
+
+    // Интеграция Supabase для загрузки и сохранения рецептов
+    function saveSupabaseConfig() {
+      const url = document.getElementById("sb-url").value.trim();
+      const key = document.getElementById("sb-key").value.trim();
+      const statusEl = document.getElementById("sb-status");
+
+      if (!url || !key || !window.supabase) {
+        statusEl.textContent = "Укажите корректные URL и Anon Key Supabase.";
+        return;
+      }
+
+      supabaseClient = window.supabase.createClient(url, key);
+      statusEl.textContent = "Подключено к Supabase. Загрузка рецептов...";
+      fetchRecipesFromSupabase();
+    }
+
+    async function fetchRecipesFromSupabase() {
+      const statusEl = document.getElementById("sb-status");
+      const sourceLabel = document.getElementById("recipes-source-label");
+      if (!supabaseClient) return;
+
+      const { data, error } = await supabaseClient
+        .from("recipes")
+        .select("*")
+        .order("id", { ascending: false });
+
+      if (error) {
+        statusEl.textContent = `Ошибка загрузки из Supabase: ${error.message}`;
+        return;
+      }
+
+      if (Array.isArray(data) && data.length > 0) {
+        recipesData = data.map(row => ({
+          id: row.id,
+          title: row.title || "Без названия",
+          ingredients: Array.isArray(row.ingredients)
+            ? row.ingredients
+            : String(row.ingredients || "").split(",").map(s => s.trim()).filter(Boolean),
+          instructions: row.instructions || ""
+        }));
+        sourceLabel.textContent = "Источник: база данных Supabase";
+        statusEl.textContent = `Загружено рецептов из Supabase: ${recipesData.length}`;
+        renderMatchedRecipes();
+      } else {
+        statusEl.textContent = "Таблица recipes пуста — используются текущие рецепты.";
+      }
+    }
+
+    async function handleCreateRecipe(event) {
+      event.preventDefault();
+      const title = document.getElementById("rec-title").value.trim();
+      const rawIngredients = document.getElementById("rec-ingredients").value.trim();
+      const instructions = document.getElementById("rec-instructions").value.trim();
+
+      const ingredients = rawIngredients
+        .split(",")
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+
+      if (!title || ingredients.length === 0) return;
+
+      const newRecipe = {
+        id: "rec-" + Date.now(),
+        title,
+        ingredients,
+        instructions
+      };
+
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from("recipes")
+          .insert([{ title, ingredients, instructions }])
+          .select();
+
+        if (!error && Array.isArray(data) && data[0]) {
+          newRecipe.id = data[0].id;
+        }
+      }
+
+      recipesData.unshift(newRecipe);
+      document.getElementById("recipe-form").reset();
+      renderMatchedRecipes();
+      speakWithOliver(`Рецепт «${title}» добавлен и учтён при автоподборе!`, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Инициализация
+    renderTutorial();
+    renderInventory();
+    renderMatchedRecipes();
+  </script>
+</body>
+</html>
